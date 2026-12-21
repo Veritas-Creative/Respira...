@@ -1,7 +1,6 @@
 # AGENTS.md — Respira
 
 > Guia para agentes de IA e ferramentas de codificação automática.
-> Leia PRODUCT_MEMORY.md antes de qualquer implementação.
 
 ---
 
@@ -77,7 +76,7 @@ Commits pequenos, naturais, incrementais. Mistura de português e inglês.
 🎨 ajusta cores do SOS button
 fix: contador de tempo não atualizava no background
 feat: exportar backup em JSON
-📝 docs: adiciona README e PRODUCT_MEMORY
+📝 docs: atualiza README e documentação técnica
 refactor: separa lógica de storage em lib/storage.ts
 chore: configura Serwist, manifest e service worker
 🔥 SOS flow completo com timer e respiração guiada
