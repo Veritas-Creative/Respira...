@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## 29/12/2026 · Plano pessoal e acompanhamento
+
+- Configurações no topo, Meu plano na barra inferior.
+- Orientações locais por contexto e horário, com critérios mínimos de registros e sem inferência causal.
+- Plano, tratamento já orientado por profissional, diário de consumo/sintomas, relatório local de 7/30/90 dias com impressão/PDF.
+- Migração v3 e novos registros cifrados na nuvem opcional; métricas Vercel restritas à abertura.
+
 ## [Unreleased]
 
 ### Added (2026-12-29, diário que aprende com a pessoa)

@@ -7,6 +7,7 @@ import PatternSummary from '@/components/PatternSummary'
 import type { CravingLog } from '@/types'
 import TriggerForm from '@/components/TriggerForm'
 import BottomNav from '@/components/BottomNav'
+import SettingsLink from '@/components/SettingsLink'
 import { defaultTriggers, moodOptions } from '@/data/triggers'
 import DiaryDetailModal from '@/components/DiaryDetailModal'
 import { Plus, BookOpen, CigaretteOff, Cigarette } from 'lucide-react'
@@ -86,14 +87,14 @@ export default function TriggersPage() {
               {logs.length > 0 ? `${logs.length} registros` : 'Nenhum registro ainda'}
             </p>
           </div>
-          <button
+          <div className="ml-2 flex gap-2"><button
             id="btn-new-trigger"
             aria-label="Novo registro"
             onClick={() => setShowForm(true)}
             className="w-10 h-10 rounded-xl bg-acao flex items-center justify-center"
           >
             <Plus size={20} className="text-sobre" />
-          </button>
+          </button><SettingsLink /></div>
         </div>
 
 

@@ -245,7 +245,7 @@ export default function SettingsPage() {
           <ChevronRight size={16} className="text-suave" aria-hidden="true" />
         </button>
 
-        <NotificationSettings />
+        <div id="lembretes" className="scroll-mt-4"><NotificationSettings /></div>
 
         <section className="glass-card p-4 flex flex-col gap-3" aria-labelledby="support-resources-title">
           <div className="flex items-center gap-2">

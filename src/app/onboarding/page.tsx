@@ -514,7 +514,7 @@ export default function OnboardingPage() {
               <p className="text-suave text-sm leading-relaxed mt-1">
                 Você poderá acompanhar o tempo sem fumar, o dinheiro economizado e os cigarros evitados.
                 Quando a vontade aparecer, terá o SOS para atravessar aquele momento. Para abrir seus
-                registros em outro aparelho, use Salvar na nuvem, em Config. Eles vão cifrados, e só o seu código abre.
+                registros em outro aparelho, use Salvar na nuvem, em Configurações. Eles vão cifrados, e só o seu código abre.
               </p>
               {form.quitReason && (
                 <p className="text-verde text-xs mt-3">

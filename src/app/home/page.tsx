@@ -17,6 +17,7 @@ import type { UserProfile, RelapseLog, CravingLog } from '@/types'
 import Pulmoes from '@/components/Pulmoes'
 import SOSButton from '@/components/SOSButton'
 import BottomNav from '@/components/BottomNav'
+import SettingsLink from '@/components/SettingsLink'
 import RelapseModal, { type RelapseFormData } from '@/components/RelapseModal'
 import { formatHourBand, unifiedHistory, upcomingPattern, type Frequency } from '@/lib/history'
 import { BookOpen, RotateCcw } from 'lucide-react'
@@ -137,7 +138,8 @@ export default function HomePage() {
 
         <div className="flex items-center justify-between gap-3 text-base font-semibold">
           <h1 className="truncate">{greeting}{profile.name ? `, ${profile.name}` : ''}</h1>
-          {bestStreak > 0 && <p className="shrink-0">Melhor: {bestStreak} {bestStreak === 1 ? 'dia' : 'dias'}</p>}
+          {bestStreak > 0 && <p className="shrink-0 text-xs">Melhor: {bestStreak} {bestStreak === 1 ? 'dia' : 'dias'}</p>}
+          <SettingsLink />
         </div>
 
         {/* ── TEMPO SEM FUMAR: os pulmões enchem até a próxima marca de dias ── */}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Heart, BookOpen, BarChart2, Settings } from 'lucide-react'
+import { Home, Heart, BookOpen, BarChart2, ClipboardList } from 'lucide-react'
 import clsx from 'clsx'
 
 const navItems = [
@@ -10,7 +10,7 @@ const navItems = [
   { href: '/sos', icon: Heart, label: 'SOS' },
   { href: '/triggers', icon: BookOpen, label: 'Diário' },
   { href: '/progress', icon: BarChart2, label: 'Progresso' },
-  { href: '/settings', icon: Settings, label: 'Config' },
+  { href: '/plan', icon: ClipboardList, label: 'Meu plano' },
 ]
 
 export default function BottomNav() {
@@ -30,7 +30,7 @@ export default function BottomNav() {
                 id={`nav-${label.toLowerCase()}`}
                 aria-current={isActive ? 'page' : undefined}
                 className={clsx(
-                  'flex min-h-14 min-w-14 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-xs font-semibold transition-colors',
+                  'flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] whitespace-nowrap font-semibold transition-colors',
                   isActive ? 'bg-fraco text-tinta' : 'text-suave'
                 )}
               >

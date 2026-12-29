@@ -55,9 +55,9 @@ describe('persistência local', () => {
     localStorage.setItem('respira_data', JSON.stringify(raw))
 
     const migrated = loadAppData()
-    expect(migrated.schemaVersion).toBe(2)
+    expect(migrated.schemaVersion).toBe(3)
     expect(migrated.profile?.cigarettesPerDay).toBe(20)
-    expect(JSON.parse(localStorage.getItem('respira_data') || '{}').schemaVersion).toBe(2)
+    expect(JSON.parse(localStorage.getItem('respira_data') || '{}').schemaVersion).toBe(3)
   })
 
   it('bloqueia gravações quando o JSON local está corrompido e preserva o conteúdo original', () => {
@@ -140,7 +140,7 @@ describe('persistência local', () => {
   })
 })
 
-it('preserva campos opcionais de contexto e ações sem mudar o esquema antigo', () => {
+it('preserva campos opcionais de contexto e ações ao migrar o esquema antigo', () => {
   expect(saveAppData(createData(createProfile()))).toBe(true)
   const timestamp = new Date().toISOString()
   const log: CravingLog = {

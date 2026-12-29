@@ -37,14 +37,14 @@ export default function Nuvem({ children }: { children: React.ReactNode }) {
         cor: '#0b3a5b',
         url: 'https://tnozfkqmdukyhxrezqje.supabase.co',
         chavePublica: 'sb_publishable_mv9Oiw_dDjkxn-NW2-h9Kg_nZDkPBQH',
-        avisos: ['<b>Vão para a nuvem</b> seu perfil, vontades, recaídas e diário. Lembretes ficam em cada aparelho.'],
+        avisos: ['<b>Vão para a nuvem</b> seu perfil, vontades, recaídas, diário, plano, registros de medicamentos e acompanhamento diário. Lembretes ficam em cada aparelho.'],
         avisoJuntar: 'Este aparelho já tem registros. Eles vão se juntar aos que estão na nuvem.\n\nJuntar?',
         temDados: () => Boolean(loadAppData().profile),
         ler: () => paraRegistros(loadAppData()),
         aplicar({ trazidos, removidos }) {
           if (!saveAppData(aplicarRegistros(loadAppData(), trazidos, removidos))) throw new Error(getStorageError() ?? 'Não foi possível salvar.')
           // No meio do SOS ou de um registro, a tela não pode recomeçar: o dado já está salvo e aparece depois.
-          if (!/^\/(sos|triggers|recovery)/.test(rota.current)) setVersao(v => v + 1)
+          if (!/^\/(sos|triggers|recovery|plan|report)/.test(rota.current)) setVersao(v => v + 1)
         },
         limparLocal() { clearAppData(); location.replace('/onboarding') },
         aoMudarEstado(novo) { estado = novo; ouvintes.forEach(f => f()) },

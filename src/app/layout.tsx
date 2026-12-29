@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Analytics } from '@vercel/analytics/next'
+import PublicAnalytics from '@/components/PublicAnalytics'
 import '@fontsource-variable/urbanist'
 import NotificationScheduler from '@/components/NotificationScheduler'
 import Contagem from '@/components/Contagem'
@@ -65,7 +65,7 @@ export default function RootLayout({
         <NotificationScheduler />
         <Nuvem>{children}</Nuvem>
         <Contagem />
-        <Analytics />
+        <PublicAnalytics />
       </body>
     </html>
   )

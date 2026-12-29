@@ -165,3 +165,19 @@ body {
 
 .tela-inicio-com-aviso { min-height: 560px; }
 @media (max-height: 660px) { .home-com-aviso { padding-bottom: 104px; } }
+
+/* Relatório de consulta: impressão/PDF local, sem controles nem navegação. */
+.relatorio-secao { margin: 0 0 1rem; }
+.relatorio-secao h3 { font-weight: 700; font-size: 1rem; margin: 0 0 .35rem; }
+.relatorio-secao p { margin: .25rem 0; }
+.relatorio-tabela th, .relatorio-tabela td { padding: .45rem .35rem; border-bottom: 1px solid #cddbe2; vertical-align: top; }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  html, body { height: auto; background: #fff !important; color: #152331 !important; overflow: visible !important; }
+  .relatorio-controles, nav, .ca-janela, .ca-toque { display: none !important; }
+  main:has(.relatorio-medico) { max-width: none; padding: 0; margin: 0; }
+  .relatorio-medico { border: 0; border-radius: 0; padding: 0; color: #152331 !important; font-size: 11pt; }
+  .relatorio-secao h3 { break-after: avoid; }
+  .relatorio-tabela thead { display: table-header-group; }
+  .relatorio-tabela tr { break-inside: avoid; }
+}

@@ -72,12 +72,41 @@ export interface DailyLog {
   relapsed: number
 }
 
+/** Dados opcionais declarados pela pessoa, nunca prescritos pelo app. */
+export interface QuitPlan {
+  targetDate: string
+  reason: string
+  strategies: Record<string, string>
+  support: string
+  nextAppointment: string
+}
+
+export interface TreatmentRecord {
+  id: string
+  name: string
+  kind: 'medicamento' | 'reposicao' | 'outro'
+  startDate: string
+  endDate: string
+  instructions: string
+}
+
+export interface DailyCheckIn {
+  date: string
+  cigarettes?: number
+  symptoms: string[]
+  medication: 'conforme' | 'parcial' | 'nao' | 'nao-informado'
+  notes: string
+}
+
 export interface AppData {
   profile: UserProfile | null
   settings: AppSettings
   cravingLogs: CravingLog[]
   relapseLogs: RelapseLog[]
   dailyLogs: DailyLog[]
+  quitPlan?: QuitPlan | null
+  treatments?: TreatmentRecord[]
+  checkIns?: DailyCheckIn[]
   version: string
   schemaVersion: number
   exportedAt?: string

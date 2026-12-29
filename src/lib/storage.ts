@@ -3,13 +3,13 @@
 // Ponto único de acesso aos registros da pessoa. Só saem do aparelho, cifrados, se ela ligar o "Salvar na nuvem".
 // ============================================================
 
-import type { AppData, UserProfile, CravingLog, RelapseLog, AppSettings, DailyLog } from '@/types'
+import type { AppData, UserProfile, CravingLog, RelapseLog, AppSettings, DailyLog, QuitPlan, TreatmentRecord, DailyCheckIn } from '@/types'
 
 const STORAGE_KEY = 'respira_data'
 /** Avisa o "Salvar na nuvem" que algo mudou. */
 export const AO_SALVAR = 'respira:salvo'
 const APP_VERSION = '1.0.0'
-const CURRENT_SCHEMA_VERSION = 2
+const CURRENT_SCHEMA_VERSION = 3
 
 const defaultSettings: AppSettings = {
   theme: 'dark',
@@ -28,6 +28,9 @@ function createDefaultData(): AppData {
     cravingLogs: [],
     relapseLogs: [],
     dailyLogs: [],
+    quitPlan: null,
+    treatments: [],
+    checkIns: [],
     version: APP_VERSION,
     schemaVersion: CURRENT_SCHEMA_VERSION,
   }
@@ -125,6 +128,40 @@ function parseDailyLog(value: unknown): DailyLog | null {
   return { date, cravings: cravings as number, resisted: resisted as number, relapsed: relapsed as number }
 }
 
+const shortText = (value: unknown, max = 500): value is string => typeof value === 'string' && value.length <= max
+const optionalDate = (value: unknown): value is string => value === '' || isValidDateOnly(value)
+const safeKey = (value: string) => /^[a-z0-9-]{1,64}$/.test(value)
+
+function parsePlan(value: unknown): QuitPlan | null | undefined {
+  if (value === undefined || value === null) return null
+  if (!isRecord(value)) return undefined
+  const { targetDate, reason, strategies, support, nextAppointment } = value
+  if (!optionalDate(targetDate) || !shortText(reason) || !shortText(support) ||
+      !optionalDate(nextAppointment) || !isRecord(strategies) || Object.keys(strategies).length > 40 ||
+      !Object.entries(strategies).every(([key, text]) => safeKey(key) && shortText(text))) return undefined
+  return { targetDate, reason, strategies: { ...strategies } as Record<string, string>, support, nextAppointment }
+}
+
+function parseTreatment(value: unknown): TreatmentRecord | null {
+  if (!isRecord(value)) return null
+  const { id, name, kind, startDate, endDate, instructions } = value
+  if (typeof id !== 'string' || !safeKey(id) || !shortText(name, 100) || !name.trim() ||
+      (kind !== 'medicamento' && kind !== 'reposicao' && kind !== 'outro') ||
+      !optionalDate(startDate) || !optionalDate(endDate) || (startDate && endDate && endDate < startDate) ||
+      !shortText(instructions)) return null
+  return { id, name, kind, startDate, endDate, instructions }
+}
+
+function parseCheckIn(value: unknown): DailyCheckIn | null {
+  if (!isRecord(value)) return null
+  const { date, cigarettes, symptoms, medication, notes } = value
+  if (!isValidDateOnly(date) || (cigarettes !== undefined && (typeof cigarettes !== 'number' || !Number.isInteger(cigarettes) || cigarettes < 0 || cigarettes > 200)) ||
+      !Array.isArray(symptoms) || symptoms.length > 20 || !symptoms.every(s => shortText(s, 80)) ||
+      (medication !== 'conforme' && medication !== 'parcial' && medication !== 'nao' && medication !== 'nao-informado') ||
+      !shortText(notes, 1000)) return null
+  return { date, ...(typeof cigarettes === 'number' ? { cigarettes } : {}), symptoms: [...new Set(symptoms as string[])], medication, notes }
+}
+
 function parseSettings(value: unknown, profile: UserProfile | null): AppSettings | null {
   if (!isRecord(value)) return null
   const theme = value.theme ?? defaultSettings.theme
@@ -183,6 +220,14 @@ export function validateAndMigrateAppData(input: unknown): AppData | null {
   const relapseLogs = input.relapseLogs.map(parseRelapseLog)
   const dailyLogs = input.dailyLogs.map(parseDailyLog)
   if (cravingLogs.some(item => item === null) || relapseLogs.some(item => item === null) || dailyLogs.some(item => item === null)) return null
+  const quitPlan = parsePlan(input.quitPlan)
+  if (quitPlan === undefined || (input.treatments !== undefined && !Array.isArray(input.treatments)) ||
+      (input.checkIns !== undefined && !Array.isArray(input.checkIns))) return null
+  const treatments = (input.treatments as unknown[] | undefined ?? []).map(parseTreatment)
+  const checkIns = (input.checkIns as unknown[] | undefined ?? []).map(parseCheckIn)
+  if (treatments.some(item => item === null) || checkIns.some(item => item === null)) return null
+  if (new Set(treatments.map(t => t?.id)).size !== treatments.length ||
+      new Set(checkIns.map(c => c?.date)).size !== checkIns.length) return null
   if (input.exportedAt !== undefined && !isValidTimestamp(input.exportedAt)) return null
 
   return {
@@ -191,6 +236,9 @@ export function validateAndMigrateAppData(input: unknown): AppData | null {
     cravingLogs: cravingLogs as CravingLog[],
     relapseLogs: relapseLogs as RelapseLog[],
     dailyLogs: dailyLogs as DailyLog[],
+    quitPlan,
+    treatments: treatments as TreatmentRecord[],
+    checkIns: checkIns as DailyCheckIn[],
     version: input.version,
     schemaVersion: CURRENT_SCHEMA_VERSION,
     ...(typeof input.exportedAt === 'string' ? { exportedAt: input.exportedAt } : {}),
@@ -249,6 +297,13 @@ export function loadAppData(): AppData {
   if (sourceSchema !== CURRENT_SCHEMA_VERSION) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized))
+      // Uma versão anterior pode ter visto registros novos sem compreendê-los.
+      // Mantém o código e reconsulta os registros cifrados, sem apagar nada.
+      const rawCloud = localStorage.getItem('respira-nuvem')
+      if (rawCloud) {
+        const cloud = JSON.parse(rawCloud)
+        if (typeof cloud?.codigo === 'string') localStorage.setItem('respira-nuvem', JSON.stringify({ ...cloud, estado: null }))
+      }
     } catch {
       setStorageError('Os dados foram carregados, mas a atualização interna não pôde ser salva. Libere espaço no navegador e tente novamente.')
     }
@@ -396,4 +451,46 @@ export function getBestStreakDays(): number {
   const data = loadAppData()
   if (data.relapseLogs.length === 0) return 0
   return Math.max(...data.relapseLogs.map(r => r.previousStreakDays))
+}
+
+export function saveQuitPlan(plan: QuitPlan): boolean {
+  const data = loadAppData()
+  return saveAppData({ ...data, quitPlan: plan })
+}
+
+export function saveTreatment(treatment: TreatmentRecord): boolean {
+  const data = loadAppData()
+  return saveAppData({ ...data, treatments: [...(data.treatments ?? []).filter(item => item.id !== treatment.id), treatment] })
+}
+
+export function saveCheckIn(checkIn: DailyCheckIn): boolean {
+  const data = loadAppData()
+  return saveAppData({ ...data, checkIns: [...(data.checkIns ?? []).filter(item => item.date !== checkIn.date), checkIn] })
+}
+
+/** A exclusão é explícita; só retirar um item localmente faria a nuvem recuperá-lo. */
+export function deletePlanRecord(kind: 'tratamento' | 'acompanhamento', key: string): boolean {
+  const data = loadAppData()
+  const next = kind === 'tratamento'
+    ? { ...data, treatments: (data.treatments ?? []).filter(item => item.id !== key) }
+    : { ...data, checkIns: (data.checkIns ?? []).filter(item => item.date !== key) }
+  const marker = 'respira-nuvem-excluidos'
+  let oldMarker: string | null = null
+  let markedCloud = false
+  try {
+    if (localStorage.getItem('respira-nuvem')) {
+      oldMarker = localStorage.getItem(marker)
+      const marked = oldMarker ? JSON.parse(oldMarker) : {}
+      localStorage.setItem(marker, JSON.stringify({ ...marked, [kind === 'tratamento' ? 't:' + key : 'a:' + key]: Date.now() }))
+      markedCloud = true
+    }
+  } catch {
+    setStorageError('Não foi possível preparar a exclusão na nuvem. O registro foi preservado.')
+    return false
+  }
+  if (saveAppData(next)) return true
+  if (markedCloud) {
+    try { if (oldMarker === null) localStorage.removeItem(marker); else localStorage.setItem(marker, oldMarker) } catch { /* o registro local permanece; não envia exclusão de um item presente */ }
+  }
+  return false
 }

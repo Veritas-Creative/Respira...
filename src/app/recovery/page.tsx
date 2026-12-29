@@ -94,7 +94,7 @@ export default function RecoveryPage() {
 
         <p className="flex items-start gap-2 text-xs leading-5 text-tenue">
           <ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-          Para não perder seus registros, ligue Salvar na nuvem, em Config.
+          Para não perder seus registros, ligue Salvar na nuvem, em Configurações.
         </p>
       </div>
     </main>

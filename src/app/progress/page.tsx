@@ -9,16 +9,19 @@ import {
   formatCurrency,
   formatSmokeFreeTime,
 } from '@/lib/stats'
-import type { UserProfile, CravingLog } from '@/types'
+import type { AppData, UserProfile, CravingLog } from '@/types'
+import SmartProgress from '@/components/SmartProgress'
 import { defaultTriggers } from '@/data/triggers'
 import { unifiedHistory } from '@/lib/history'
 import { localDateKey } from '@/lib/dates'
 import Link from 'next/link'
 import BottomNav from '@/components/BottomNav'
+import SettingsLink from '@/components/SettingsLink'
 import StatCard from '@/components/StatCard'
 import { BarChart2, Trophy, TrendingUp, Zap, Target } from 'lucide-react'
 
 export default function ProgressPage() {
+  const [data, setData] = useState<AppData | null>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [stats, setStats] = useState({
     days: 0, hours: 0,
@@ -35,6 +38,7 @@ export default function ProgressPage() {
   const refresh = useCallback(() => {
     const data = loadAppData()
     if (!data.profile) return
+    setData(data)
     const p = data.profile
     const history = unifiedHistory(data)
     setProfile(p)
@@ -87,7 +91,7 @@ export default function ProgressPage() {
 
   useEffect(() => { refresh() }, [refresh])
 
-  if (!profile) return null
+  if (!profile || !data) return null
 
   const maxBar = Math.max(...last14Days.map(d => d.resisted + d.relapsed), 1)
 
@@ -99,7 +103,10 @@ export default function ProgressPage() {
         <div className="flex items-center gap-2 animate-float-up">
           <BarChart2 size={20} className="text-azul" />
           <h1 className="text-xl font-bold text-tinta">Progresso</h1>
+          <SettingsLink />
         </div>
+
+        <SmartProgress data={data} />
 
         {/* Sequência */}
         <div className="glass-card p-4 flex justify-between items-center border-tinta/25 animate-float-up" style={{ animationDelay: '0.05s' }}>
@@ -121,13 +128,13 @@ export default function ProgressPage() {
         {/* Stats grid */}
         <div className="grid grid-cols-2 gap-3 animate-float-up" style={{ animationDelay: '0.1s' }}>
           <StatCard
-            label="Economizado"
+            label="Economia estimada"
             value={formatCurrency(stats.moneySaved)}
             highlight
             icon={<TrendingUp size={16} />}
           />
           <StatCard
-            label="Cigarros evitados"
+            label="Cigarros evitados (estimativa)"
             value={String(stats.cigarettesAvoided)}
             sub={`${Math.floor(stats.cigarettesAvoided / (profile.cigarettesPerPack || 20))} maços`}
           />
@@ -154,16 +161,9 @@ export default function ProgressPage() {
                 const h = total > 0 ? Math.max(6, (total / maxBar) * 72) : 4
                 return (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                    <div
-                      className={`w-full rounded-t-sm animate-chart-bar ${
-                        d.relapsed > 0
-                          ? 'bg-rosa/60'
-                          : total > 0
-                          ? 'bg-folha'
-                          : 'bg-fraco'
-                      }`}
-                      style={{ height: `${h}px`, animationDelay: `${i * 25}ms` }}
-                    />
+                    <div aria-label={`${d.label}: ${d.resisted} resistidas, ${d.relapsed} episódios de fumar`} className="w-full rounded-t-sm overflow-hidden flex flex-col bg-fraco animate-chart-bar" style={{ height: `${h}px`, animationDelay: `${i * 25}ms` }}>
+                      {total > 0 && <><div className="bg-rosa/60" style={{ height: `${d.relapsed / total * 100}%` }} /><div className="bg-folha" style={{ height: `${d.resisted / total * 100}%` }} /></>}
+                    </div>
                   </div>
                 )
               })}
@@ -219,10 +219,10 @@ export default function ProgressPage() {
         {/* Saúde — linguagem conservadora, como especificado */}
         <div className="glass-card p-4 border-verde/15 animate-float-up" style={{ animationDelay: '0.25s' }}>
           <p className="text-suave text-xs font-medium mb-2">
-            Melhorias comuns após parar de fumar
+            Acompanhamento de saúde
           </p>
           <p className="text-tenue text-xs leading-relaxed">
-            Resultados variam de pessoa para pessoa. Consulte um profissional de saúde para acompanhamento individualizado.
+            As informações são educativas e baseadas no que você registrou. O Respira não diagnostica, não prescreve e não substitui um profissional de saúde.
           </p>
         </div>
 

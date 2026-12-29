@@ -10,6 +10,7 @@ import Pulmoes from '@/components/Pulmoes'
 import MotivationalPhrase from '@/components/MotivationalPhrase'
 import TriggerForm from '@/components/TriggerForm'
 import BottomNav from '@/components/BottomNav'
+import SettingsLink from '@/components/SettingsLink'
 import { sosCompletionPhrases } from '@/data/phrases'
 import { ArrowLeft, Droplets, Wind, Footprints, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
@@ -78,6 +79,7 @@ export default function SOSPage() {
               {phase === 'done' && (outcome === 'resisted' ? 'Você conseguiu.' : 'Registro concluído sem julgamento.')}
             </p>
           </div>
+          <SettingsLink />
         </div>
 
 
