@@ -15,6 +15,7 @@ export interface AppNuvem {
 }
 export interface ControleNuvem {
   abrir: () => void
+  entrar: () => void
   mudou: () => void
   ligada: () => boolean
   apagarNuvem: () => Promise<void>

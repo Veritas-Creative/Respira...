@@ -14,6 +14,7 @@ const assinar = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.de
 /** '' desligado, 'Ligado' ou 'Erro'. */
 export const useNuvem = () => useSyncExternalStore(assinar, () => estado, () => '' as const)
 export const abrirNuvem = () => controle?.abrir()
+export const entrarNuvem = () => controle?.entrar()
 export const apagarNuvem = async () => { if (controle?.ligada()) await controle.apagarNuvem() }
 export const buscarNuvem = () => controle?.mudou()
 

@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
 ### Added (2026-12-29, Salvar na nuvem)
-- "Salvar na nuvem" em Config e "Já tenho um código" na entrada: os registros abrem em qualquer aparelho, sem cadastro, cifrados com o código da pessoa.
+- "Salvar na nuvem" em Config e "Entrar" na entrada (o formulário explica o código de acesso): os registros abrem em qualquer aparelho, sem cadastro, cifrados com o código da pessoa.
 
 ### Changed (2026-12-29)
 - "Apagar dados da nuvem" apaga da nuvem e deste aparelho. Com a nuvem desligada, o botão é "Apagar meus dados".

@@ -11,7 +11,7 @@ import { ChevronRight, ChevronLeft, Leaf, Wallet, HeartPulse, Cigarette } from '
 import { formatCurrency } from '@/lib/stats'
 import InstallApp from '@/components/InstallApp'
 import Credit from '@/components/Credit'
-import { abrirNuvem } from '@/components/Nuvem'
+import { entrarNuvem } from '@/components/Nuvem'
 
 // ─── Steps ───────────────────────────────────────────────────
 
@@ -191,8 +191,8 @@ export default function OnboardingPage() {
               >
                 Começar
               </button>
-              <button type="button" onClick={abrirNuvem} className="min-h-11 w-full rounded-2xl py-3 font-semibold text-tinta underline underline-offset-4">
-                Já tenho um código
+              <button type="button" onClick={entrarNuvem} className="min-h-11 w-full rounded-2xl py-3 font-semibold text-tinta underline underline-offset-4">
+                Entrar
               </button>
               <InstallApp />
               <p className="text-center text-tenue text-xs">

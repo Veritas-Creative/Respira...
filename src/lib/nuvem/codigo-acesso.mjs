@@ -62,14 +62,16 @@ const HTML = (a) => `
 <p class="ca-marca">${a.entrada?.logo ? `<img src="${a.entrada.logo}" width="52" height="52" alt="">` : ""}<span>${a.nomeApp}</span></p>
 <h2 id="ca-titulo" data-ca="titulo" tabindex="-1">Salvar na nuvem</h2>
 <div data-ca="desligada">
-  <p><b>Não precisa de cadastro, e-mail nem senha.</b> Você gera um código, e ele abre ${a.oQue} em qualquer celular ou computador.</p>
-  <ol data-ca="passos"><li><b>No primeiro aparelho:</b> gere o código e guarde.</li>
+  <div data-ca="opcoes-salvar">
+  <p><b>Não precisa de cadastro, e-mail nem senha.</b> Salve na nuvem para abrir ${a.oQue} em qualquer celular ou computador.</p>
+  <ol data-ca="passos"><li><b>No primeiro aparelho:</b> salve na nuvem e guarde o código.</li>
   <li><b>Nos outros:</b> abra este site, clique em <b>Salvar na nuvem</b> e digite o mesmo código.</li>
   <li><b>Pronto:</b> o que você mudar em um aparece no outro.</li></ol>
-  <button type="button" class="ca-botao ca-forte" data-ca="criar">Gerar meu código</button>
+  <button type="button" class="ca-botao ca-forte" data-ca="criar">Salvar na nuvem</button>
   <p class="ca-guarde ca-cuidado"><b>Não perca o código.</b> Ele não tem recuperação.</p>
-  <form class="ca-form" data-ca="form"><label for="ca-digitado">Já tenho um código</label>
-  <div><input type="text" id="ca-digitado" data-ca="digitado" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"><button class="ca-botao">Entrar com o código</button></div></form>
+  </div>
+  <form class="ca-form" data-ca="form"><p>Acesse seus dados salvos na nuvem usando seu código de acesso. Não precisa de e-mail nem senha.</p><label for="ca-digitado">Código de acesso</label>
+  <div><input type="text" id="ca-digitado" data-ca="digitado" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"><button class="ca-botao">Entrar</button></div></form>
 </div>
 <div data-ca="ligada" hidden>
   <p class="ca-guarde" data-ca="guarde"><b>Salve este código agora. Perdeu, não tem recuperação.</b> Sem ele, ninguém abre seus dados em outro aparelho, nem quem fez o app. Deixe em dois lugares, como um papel e uma mensagem para você mesmo.</p>
@@ -105,7 +107,7 @@ export function iniciarCodigo(app) {
   const chamar = app.chamar || conectarBanco(app);
   const abrir = (codigo) => abrirNuvem(codigo, app.prefixo, chamar, { vazio: app.vazio });
 
-  let nuvem = null, codigo = "", erro = "", em = 0, ocupada = false, relogio = 0, mostrar = false, novo = false, fila = Promise.resolve(), encerrado = false, entrando = false;
+  let nuvem = null, codigo = "", erro = "", em = 0, ocupada = false, relogio = 0, mostrar = false, novo = false, fila = Promise.resolve(), encerrado = false, entrando = false, modoEntrar = false;
 
   const estilo = document.createElement("style"); estilo.textContent = CSS; document.head.append(estilo);
   const janela = document.createElement("dialog");
@@ -180,9 +182,10 @@ export function iniciarCodigo(app) {
     $("mostrar").textContent = ver ? "Esconder código" : "Mostrar código"; $("mostrar").hidden = novo;
     $("guarde").hidden = $("confirma").hidden = !novo;
     janela.classList.toggle("ca-entrada", entrando); janela.classList.toggle("ca-novo", novo);
-    $("titulo").textContent = novo ? "Salve o seu código" : entrando ? "Entre sem senha" : "Salvar na nuvem";
+    $("titulo").textContent = novo ? "Salve o seu código" : entrando || (modoEntrar && !nuvem) ? "Entrar" : "Salvar na nuvem";
+    $("opcoes-salvar").hidden = modoEntrar;
     $("pular").hidden = !entrando || !!nuvem;
-    $("fechar").textContent = !entrando ? "Fechar" : nuvem ? "Entrar no app" : "Continuar sem código";
+    $("fechar").textContent = !entrando ? "Fechar" : nuvem ? "Entrar no app" : "Continuar sem entrar";
     $("fechar").classList.toggle("ca-forte", (entrando || novo) && !!nuvem);
     $("fechar").disabled = novo && !$("guardei").checked || entrando && ocupada && !nuvem;
     if (entrando && nuvem) $("sair").hidden = $("apagar").hidden = true;
@@ -194,14 +197,15 @@ export function iniciarCodigo(app) {
   }
   if (app.convite) {
     app.convite.classList.add("ca-convite"); app.convite.style.setProperty("--ca-cor", app.cor); app.convite.hidden = true;
-    app.convite.innerHTML = `<p><b>Quer abrir ${app.oQue} em qualquer aparelho?</b> Gere um código, sem cadastro nem senha. Assim você também não perde nada se o navegador for limpo. Já tem um código? Digite e tudo volta.</p><div class="ca-botoes"><button type="button" class="ca-botao ca-forte">Salvar na nuvem</button><button type="button" class="ca-botao">Agora não</button><button type="button" class="ca-botao">Não mostrar mais</button></div>`;
-    const [sim, depois, nunca] = app.convite.querySelectorAll("button");
+    app.convite.innerHTML = `<p><b>Quer abrir ${app.oQue} em qualquer aparelho?</b> Salve na nuvem para acessar seus dados em outro aparelho, sem cadastro nem senha. Se já salvou, toque em Entrar.</p><div class="ca-botoes"><button type="button" class="ca-botao ca-forte">Salvar na nuvem</button><button type="button" class="ca-botao">Entrar</button><button type="button" class="ca-botao">Agora não</button><button type="button" class="ca-botao">Não mostrar mais</button></div>`;
+    const [sim, entrar, depois, nunca] = app.convite.querySelectorAll("button");
     sim.onclick = () => mostrarJanela();
+    entrar.onclick = () => mostrarJanela(true);
     depois.onclick = () => { try { sessionStorage.setItem(K.convite, "1"); } catch { /* ignora */ } app.convite.hidden = true; };
     nunca.onclick = () => { try { localStorage.setItem(K.convite, "1"); } catch { /* ignora */ } app.convite.hidden = true; };
   }
   function mostrarEntrada() { if (!app.entrada || nuvem || flag(localStorage, K.entrada)) return; entrando = true; mostrarJanela(); }
-  function mostrarJanela() { mostrar = false; desenhar(); if (!janela.open) janela.showModal(); $("info").scrollIntoView?.({ block: "nearest" }); }
+  function mostrarJanela(paraEntrar = false) { modoEntrar = paraEntrar === true; mostrar = false; desenhar(); if (!janela.open) janela.showModal(); $("info").scrollIntoView?.({ block: "nearest" }); }
   const podeFechar = () => {
     if (novo && !$("guardei").checked && !confirm("Você ainda não confirmou que guardou o código. Código perdido não tem recuperação. Fechar mesmo assim?")) return false;
     novo = false; mostrar = false; desenhar(); return true;
@@ -211,7 +215,7 @@ export function iniciarCodigo(app) {
     if (podeFechar()) janela.close();
   };
   janela.addEventListener("cancel", (e) => { if (entrando || !podeFechar()) e.preventDefault(); });
-  janela.addEventListener("close", () => { if (entrando) { entrando = false; novo = false; desenhar(); } });
+  janela.addEventListener("close", () => { modoEntrar = false; if (entrando) { entrando = false; novo = false; desenhar(); } });
   $("guardei").onchange = desenhar;
   $("enviar").hidden = !navigator.share;
   $("enviar").onclick = () => navigator.share({ title: `Código do ${app.nomeApp}`, text: textoCodigo() }).catch(() => {});
@@ -224,7 +228,7 @@ export function iniciarCodigo(app) {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([texto], { type: tipo })); a.download = nome; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  const textoCodigo = () => `${app.nomeApp}: meu código\n\n${codigo}\n\nPara abrir em outro aparelho:\n1. Abra ${location.origin}\n2. Clique em Salvar na nuvem ou em Já tenho um código\n3. Digite o código acima\n\nNÃO PERCA: este código não tem recuperação.\nQuem tem o código vê e altera os seus dados. Não mande para grupos.\n`;
+  const textoCodigo = () => `${app.nomeApp}: meu código\n\n${codigo}\n\nPara abrir em outro aparelho:\n1. Abra ${location.origin}\n2. Clique em Entrar ou abra Salvar na nuvem pelo menu\n3. Digite o código acima\n\nNÃO PERCA: este código não tem recuperação.\nQuem tem o código vê e altera os seus dados. Não mande para grupos.\n`;
   $("baixar").onclick = () => baixar(`codigo-${app.prefixo}.txt`, textoCodigo(), "text/plain;charset=utf-8");
   $("copia").onclick = () => baixar(`${app.prefixo}-versao-anterior-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: app.prefixo, version: 1, exportedAt: new Date().toISOString(), versoesAnteriores: json(K.conflitos, []) }, null, 2), "application/json");
 
@@ -243,7 +247,7 @@ export function iniciarCodigo(app) {
     } catch (e) { console.error(e); erro = e.codigo || e.passageiro ? e.message.replace(" Vou tentar de novo sozinho.", " Tente de novo.") : "Não consegui ligar a nuvem. Atualize a página e tente de novo."; return; }
     finally { ocupada = false; desenhar(); }
     const fim = await sincronizar();
-    if (!criar && entrando) janela.close();
+    if (!criar && (entrando || (modoEntrar && fim))) janela.close();
     if (fim && !criar) toque("Código aceito. Tudo pronto neste aparelho.");
   }
   $("criar").onclick = () => ligar(novoCodigo(), true);
@@ -279,6 +283,7 @@ export function iniciarCodigo(app) {
 
   return {
     abrir: mostrarJanela,
+    entrar: () => mostrarJanela(true),
     mudou: agendar, // o app chama depois de salvar
     ligada: () => !!json(K.nuvem, null),
     // Para o botão "Apagar dados da nuvem" do próprio app. O app confirma antes e apaga o que está neste navegador depois.
