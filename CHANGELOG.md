@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added (2026-12-28, contagem anônima)
+- Banco próprio com o número de aparelhos, aparelhos ativos por dia e instalações. Nenhum registro da pessoa é enviado; a tela de entrada explica.
+
 ### Changed (2026-12-28, identidade Pulmão)
 - Símbolo novo: duas folhas como pulmões e, embaixo, o cigarro quebrado. O cigarro só aparece no ícone e na marca, nunca no Início nem no SOS, para não despertar vontade.
 - Início claro: os pulmões enchem até a próxima marca de dias (1, 3, 7, 14, 21, 30...). Tempo, economia, evitados, vontades vencidas, próxima conquista, SOS e as duas ações continuam.

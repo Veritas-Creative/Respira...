@@ -1,6 +1,6 @@
 // ============================================================
-// Respira — Local Storage Layer
-// Ponto único de acesso ao localStorage. Nenhum dado sai do dispositivo.
+// Respira: Local Storage Layer
+// Ponto único de acesso aos registros da pessoa. Nenhum registro sai do dispositivo.
 // ============================================================
 
 import type { AppData, UserProfile, CravingLog, RelapseLog, AppSettings, DailyLog } from '@/types'
@@ -266,6 +266,7 @@ export function clearAppData(): boolean {
   if (typeof window === 'undefined') return false
   try {
     localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem('respira_aparelho')
     recoveryRequired = false
     lastStorageError = null
     return true

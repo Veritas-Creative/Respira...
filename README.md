@@ -21,7 +21,9 @@ Next.js, React, TypeScript, Tailwind CSS, Serwist e Vitest. O aplicativo é loca
 
 ## Privacidade e limites
 
-Não há conta, backend para dados de usuário ou sincronização em nuvem. Perfil, registros de tabagismo, gatilhos, recaídas, humor e progresso permanecem no armazenamento local. O Vercel Web Analytics é utilizado para métricas de navegação e pode registrar páginas acessadas, origem de acesso e informações agregadas do visitante; os caminhos podem indicar que a pessoa acessou uma ferramenta de cessação. Não há eventos personalizados configurados.
+Não há conta nem sincronização em nuvem. Perfil, registros de tabagismo, gatilhos, recaídas, humor e progresso permanecem no armazenamento local. O Vercel Web Analytics é utilizado para métricas de navegação e pode registrar páginas acessadas, origem de acesso e informações agregadas do visitante; os caminhos podem indicar que a pessoa acessou uma ferramenta de cessação. Não há eventos personalizados configurados.
+
+Uma contagem própria (banco Supabase `respira`, em São Paulo) guarda quantos aparelhos usam e instalaram o app. O aparelho envia no máximo uma vez por dia: um número sorteado nele mesmo, o tipo (Android, iOS, computador) e se está instalado. O banco guarda só o hash desse número, o primeiro e o último dia e totais por dia; nenhum registro da pessoa é enviado. Quem liga "Não rastrear" ou GPC no navegador não é contado, e "Apagar todos os meus dados" apaga o número do aparelho. No iPhone, o app salvo na tela de início conta como outro aparelho. Código em `src/lib/contagem.ts`, banco em `supabase/migrations/`. O robô `.github/workflows/banco.yml` consulta o banco três vezes por dia para reduzir o risco de pausa.
 
 Exporte um backup antes de trocar de navegador, dispositivo ou domínio. Guarde o arquivo em local privado. Notificações são opcionais e dependem da permissão e do navegador; sem push remoto, não há garantia de lembrete com o aplicativo totalmente fechado. A disponibilidade offline também depende do cache.
 

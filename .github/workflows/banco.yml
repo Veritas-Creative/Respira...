@@ -1,0 +1,22 @@
+# Robô do Supabase. O plano grátis pausa o projeto com pouco uso em 7 dias.
+# Se falhar, o GitHub avisa por e-mail.
+name: Banco
+on:
+  schedule:
+    - cron: '43 10,16,22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'src/lib/contagem.ts', 'scripts/robo-banco.mjs', '.github/workflows/banco.yml']
+permissions:
+  contents: read
+jobs:
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+      - run: node scripts/robo-banco.mjs

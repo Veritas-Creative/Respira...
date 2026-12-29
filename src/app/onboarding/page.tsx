@@ -186,7 +186,7 @@ export default function OnboardingPage() {
               </button>
               <InstallApp />
               <p className="text-center text-tenue text-xs">
-                Sem conta. Seus registros pessoais ficam no dispositivo. O app registra visualizações de páginas via Vercel Analytics.
+                Sem conta. Seus registros pessoais ficam no dispositivo. O app só conta, sem saber quem é, visitas (Vercel Analytics), aparelhos e instalações.
               </p>
             </div>
           </div>
@@ -504,7 +504,7 @@ export default function OnboardingPage() {
               <p className="text-suave text-sm leading-relaxed mt-1">
                 Você poderá acompanhar o tempo sem fumar, o dinheiro economizado e os cigarros evitados.
                 Quando a vontade aparecer, terá o SOS para atravessar aquele momento. Seus registros
-                pessoais continuam salvos no seu dispositivo. Para entender o uso do app, o Vercel Analytics registra visualizações de páginas; seus dados de tabagismo não são enviados.
+                pessoais continuam salvos no seu dispositivo. Para entender o uso do app, contamos visitas (Vercel Analytics) e, com um número sorteado, aparelhos e instalações. Seus dados de tabagismo não são enviados.
               </p>
               {form.quitReason && (
                 <p className="text-verde text-xs mt-3">

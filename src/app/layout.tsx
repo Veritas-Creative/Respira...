@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import '@fontsource-variable/urbanist'
 import NotificationScheduler from '@/components/NotificationScheduler'
+import Contagem from '@/components/Contagem'
 import StorageRecoveryGuard from '@/components/StorageRecoveryGuard'
 import './globals.css'
 
@@ -62,6 +63,7 @@ export default function RootLayout({
         <StorageRecoveryGuard />
         <NotificationScheduler />
         {children}
+        <Contagem />
         <Analytics />
       </body>
     </html>
