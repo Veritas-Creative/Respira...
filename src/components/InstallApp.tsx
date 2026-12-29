@@ -31,7 +31,7 @@ function steps(): { title: string; items: string[]; note: string } {
     return {
       title: 'Salvar no iPhone ou iPad',
       items: [`No Safari, abra ${location.host}.`, 'Toque em Compartilhar, o quadrado com a seta. Se não aparecer, toque antes nos três pontinhos.', 'Escolha Adicionar à Tela de Início.'],
-      note: 'O app salvo começa do zero. Se você já usa o Respira aqui, exporte um backup em Configurações e importe no app.',
+      note: 'O app salvo começa do zero. Se você já usa o Respira aqui, ligue Salvar na nuvem em Config. e digite o código no app.',
     }
   }
   if (/Android/.test(ua)) {

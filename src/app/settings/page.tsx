@@ -9,13 +9,15 @@ import { defaultTriggers, quitReasons } from '@/data/triggers'
 import { formatDateTimeLocal, parseDateTimeLocal } from '@/lib/dates'
 import BottomNav from '@/components/BottomNav'
 import Credit from '@/components/Credit'
-import BackupControls from '@/components/BackupControls'
+import { abrirNuvem, apagarNuvem, useNuvem } from '@/components/Nuvem'
 import InstallApp from '@/components/InstallApp'
 import NotificationSettings from '@/components/NotificationSettings'
-import { Settings, Heart, AlertTriangle, ChevronRight, User, ExternalLink, HeartHandshake } from 'lucide-react'
+import { Settings, Heart, AlertTriangle, ChevronRight, User, ExternalLink, HeartHandshake, Cloud } from 'lucide-react'
 
 export default function SettingsPage() {
   const router = useRouter()
+  const nuvem = useNuvem()
+  const [apagando, setApagando] = useState(false)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [showClearConfirm, setShowClearConfirm] = useState(false)
@@ -106,8 +108,17 @@ export default function SettingsPage() {
     setIsEditing(false)
   }
 
-  function handleClearData() {
+  async function handleClearData() {
     setClearError(null)
+    setApagando(true)
+    try {
+      await apagarNuvem()
+    } catch {
+      setClearError('Não consegui apagar da nuvem agora. Confira a internet e tente de novo. Nada foi apagado.')
+      return
+    } finally {
+      setApagando(false)
+    }
     if (!clearAppData()) {
       setClearError(getStorageError() || 'Não foi possível apagar os dados locais.')
       return
@@ -221,10 +232,16 @@ export default function SettingsPage() {
           {!isEditing && formError && <p role="alert" className="mx-4 mb-4 rounded-lg border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{formError}</p>}
         </div>
 
-        <div>
-          <h2 className="text-suave text-xs font-medium mb-3 pl-1">Backup local</h2>
-          <BackupControls />
-        </div>
+        <button type="button" onClick={abrirNuvem} className="glass-card flex w-full items-center gap-3 p-4 text-left">
+          <Cloud size={22} className="shrink-0 text-azul" aria-hidden="true" />
+          <span className="flex-1">
+            <span className="block font-medium text-tinta">Salvar na nuvem</span>
+            <span className="block text-sm text-suave">
+              {nuvem === 'Ligado' ? 'Ligado. Tudo salvo e protegido pelo seu código.' : nuvem === 'Erro' ? 'Não consegui atualizar. Toque para ver.' : 'Abra seus registros em qualquer aparelho, sem cadastro.'}
+            </span>
+          </span>
+          <ChevronRight size={16} className="text-suave" aria-hidden="true" />
+        </button>
 
         <NotificationSettings />
 
@@ -255,7 +272,7 @@ export default function SettingsPage() {
             </div>
             <ChevronRight size={16} className="text-suave" />
           </Link>
-          <a href="https://github.com/jamesismos/Respira..." target="_blank" rel="noopener noreferrer" className="text-center text-tenue text-xs underline underline-offset-4 pt-2 pb-4">
+          <a href="https://github.com/Veritas-Creative/Respira..." target="_blank" rel="noopener noreferrer" className="text-center text-tenue text-xs underline underline-offset-4 pt-2 pb-4">
             Código-fonte no GitHub
           </a>
         </div>
@@ -263,24 +280,26 @@ export default function SettingsPage() {
         <div className="mt-4 mb-4">
           {!showClearConfirm ? (
             <button type="button" onClick={() => { setClearError(null); setShowClearConfirm(true) }} className="w-full py-3 text-rosa text-sm font-medium  transition-opacity">
-              Apagar todos os meus dados
+              {nuvem ? 'Apagar dados da nuvem' : 'Apagar meus dados'}
             </button>
           ) : (
             <div className="glass-card p-4 border-rosa/30 bg-rosa/5 flex flex-col gap-3">
               <div className="flex items-center gap-2 text-rosa font-semibold">
                 <AlertTriangle size={18} />
-                Tem certeza absoluta?
+                {nuvem ? 'Apagar dados da nuvem?' : 'Apagar meus dados?'}
               </div>
               <p className="text-suave text-xs leading-relaxed">
-                Isso vai apagar todo o seu histórico, dias sem fumar e gatilhos deste dispositivo. Essa ação não pode ser desfeita.
+                {nuvem
+                  ? 'Apaga tudo da nuvem e deste aparelho, e o seu código para de funcionar. Não dá para desfazer.'
+                  : 'Apaga seu histórico, dias sem fumar e gatilhos deste aparelho. Não dá para desfazer.'}
               </p>
               {clearError && <p role="alert" className="text-sm text-rosa">{clearError}</p>}
               <div className="flex gap-2 mt-2">
                 <button type="button" onClick={() => setShowClearConfirm(false)} className="flex-1 py-2.5 rounded-lg border border-tinta/20 text-tinta text-sm">
                   Cancelar
                 </button>
-                <button type="button" onClick={handleClearData} className="flex-1 py-2.5 rounded-lg bg-rosa text-fundo font-medium text-sm">
-                  Sim, apagar tudo
+                <button type="button" onClick={handleClearData} disabled={apagando} className="flex-1 py-2.5 rounded-lg bg-rosa text-fundo font-medium text-sm">
+                  {apagando ? 'Apagando...' : 'Apagar'}
                 </button>
               </div>
             </div>

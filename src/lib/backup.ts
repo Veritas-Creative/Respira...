@@ -1,36 +1,12 @@
 // ============================================================
-// Respira — Backup: exportação e restauração validadas
+// Respira: leitura de arquivo de backup antigo. Hoje os dados são guardados em "Salvar na nuvem".
 // ============================================================
 
-import type { AppData } from '@/types'
-import { getStorageError, isStorageRecoveryRequired, loadAppData, saveAppData, validateAndMigrateAppData } from './storage'
-import { localDateKey } from './dates'
+import { getStorageError, saveAppData, validateAndMigrateAppData } from './storage'
 
 export interface BackupResult {
   success: boolean
   message: string
-}
-
-export function exportBackup(): BackupResult {
-  try {
-    const data = loadAppData()
-    if (isStorageRecoveryRequired()) {
-      return { success: false, message: getStorageError() || 'Os dados locais precisam ser recuperados antes da exportação.' }
-    }
-
-    const exportData: AppData = { ...data, exportedAt: new Date().toISOString() }
-    const json = JSON.stringify(exportData, null, 2)
-    const blob = new Blob([json], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'respira-backup-' + localDateKey(new Date()) + '.json'
-    a.click()
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-    return { success: true, message: 'Backup exportado. Guarde o arquivo em local privado.' }
-  } catch {
-    return { success: false, message: 'Não foi possível exportar o backup neste navegador.' }
-  }
 }
 
 export function importBackup(file: File): Promise<BackupResult> {

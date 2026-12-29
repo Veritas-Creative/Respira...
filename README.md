@@ -11,21 +11,21 @@
 - Contador desde o último cigarro, estimativas de economia e cigarros evitados.
 - SOS Vontade com respiração guiada e ações curtas.
 - Diário de gatilhos, humor e intensidade da vontade; registro de recaídas sem apagar o histórico.
-- Progresso, sequências, marcos, edição do perfil e backup/restauração em JSON.
+- Progresso, sequências, marcos, edição do perfil e "Salvar na nuvem" com código, sem cadastro.
 - Instalação como PWA, recursos offline conforme o cache e lembrete diário opcional.
 - Orientação para encontrar apoio profissional gratuito.
 
 ## Tecnologias
 
-Next.js, React, TypeScript, Tailwind CSS, Serwist e Vitest. O aplicativo é local-first: o progresso é mantido no navegador.
+Next.js, React, TypeScript, Tailwind CSS, Serwist e Vitest. O aplicativo é local-first: o progresso fica no navegador e, se a pessoa quiser, também na nuvem, cifrado.
 
 ## Privacidade e limites
 
-Não há conta nem sincronização em nuvem. Perfil, registros de tabagismo, gatilhos, recaídas, humor e progresso permanecem no armazenamento local. O Vercel Web Analytics é utilizado para métricas de navegação e pode registrar páginas acessadas, origem de acesso e informações agregadas do visitante; os caminhos podem indicar que a pessoa acessou uma ferramenta de cessação. Não há eventos personalizados configurados.
+Não há conta. Perfil, registros de tabagismo, gatilhos, recaídas, humor e progresso ficam no armazenamento local e só saem do aparelho se a pessoa ligar "Salvar na nuvem". Nesse caso são cifrados no próprio navegador (AES-GCM) com uma chave tirada do código dela: o banco guarda conteúdo que não consegue abrir, e código perdido não tem recuperação. Lembretes ficam em cada aparelho. Código em `src/lib/nuvem/` (cópia do modelo comum; `registros.ts` é o que é próprio do Respira). O Vercel Web Analytics é utilizado para métricas de navegação e pode registrar páginas acessadas, origem de acesso e informações agregadas do visitante; os caminhos podem indicar que a pessoa acessou uma ferramenta de cessação. Não há eventos personalizados configurados.
 
-Uma contagem própria (banco Supabase `respira`, em São Paulo) guarda quantos aparelhos usam e instalaram o app. O aparelho envia no máximo uma vez por dia: um número sorteado nele mesmo, o tipo (Android, iOS, computador) e se está instalado. O banco guarda só o hash desse número, o primeiro e o último dia e totais por dia; nenhum registro da pessoa é enviado. Quem liga "Não rastrear" ou GPC no navegador não é contado, e "Apagar todos os meus dados" apaga o número do aparelho. No iPhone, o app salvo na tela de início conta como outro aparelho. Código em `src/lib/contagem.ts`, banco em `supabase/migrations/`. O robô `.github/workflows/banco.yml` consulta o banco três vezes por dia para reduzir o risco de pausa.
+Uma contagem própria (banco Supabase `respira`, em São Paulo) guarda quantos aparelhos usam e instalaram o app. O aparelho envia no máximo uma vez por dia: um número sorteado nele mesmo, o tipo (Android, iOS, computador) e se está instalado. O banco guarda só o hash desse número, o primeiro e o último dia e totais por dia; nenhum registro da pessoa vai junto. Quem liga "Não rastrear" ou GPC no navegador não é contado, e apagar os dados, em Config, apaga o número do aparelho. No iPhone, o app salvo na tela de início conta como outro aparelho. Código em `src/lib/contagem.ts`, banco em `supabase/migrations/`. O robô `.github/workflows/banco.yml` consulta o banco três vezes por dia para reduzir o risco de pausa.
 
-Exporte um backup antes de trocar de navegador, dispositivo ou domínio. Guarde o arquivo em local privado. Notificações são opcionais e dependem da permissão e do navegador; sem push remoto, não há garantia de lembrete com o aplicativo totalmente fechado. A disponibilidade offline também depende do cache.
+Para trocar de navegador ou aparelho, use "Salvar na nuvem" e digite o código no outro. Arquivos de backup antigos ainda abrem em `/recovery`. Notificações são opcionais e dependem da permissão e do navegador; sem push remoto, não há garantia de lembrete com o aplicativo totalmente fechado. A disponibilidade offline também depende do cache.
 
 **Respira não substitui acompanhamento profissional de saúde.** Consulte as orientações do [INCA](https://www.gov.br/inca/pt-br/assuntos/causas-e-prevencao-do-cancer/tabagismo/como-parar-de-fumar) e da [SES-MG](https://www.saude.mg.gov.br/vidasaudavel/tabagismo/).
 
@@ -47,7 +47,7 @@ npm test
 npm run build
 ```
 
-Testes automatizados cobrem cálculos, persistência e migração, datas, backup, SOS, onboarding e metadados PWA. Instalação, offline e notificações também precisam de validação em dispositivos reais.
+Testes automatizados cobrem cálculos, persistência e migração, datas, nuvem, SOS, onboarding e metadados PWA. Instalação, offline e notificações também precisam de validação em dispositivos reais.
 
 ## Desenvolvimento assistido por IA
 

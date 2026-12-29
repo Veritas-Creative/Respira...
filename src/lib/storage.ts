@@ -1,11 +1,13 @@
 // ============================================================
 // Respira: Local Storage Layer
-// Ponto único de acesso aos registros da pessoa. Nenhum registro sai do dispositivo.
+// Ponto único de acesso aos registros da pessoa. Só saem do aparelho, cifrados, se ela ligar o "Salvar na nuvem".
 // ============================================================
 
 import type { AppData, UserProfile, CravingLog, RelapseLog, AppSettings, DailyLog } from '@/types'
 
 const STORAGE_KEY = 'respira_data'
+/** Avisa o "Salvar na nuvem" que algo mudou. */
+export const AO_SALVAR = 'respira:salvo'
 const APP_VERSION = '1.0.0'
 const CURRENT_SCHEMA_VERSION = 2
 
@@ -255,6 +257,7 @@ export function saveAppData(data: AppData, options: { allowReplaceCorrupt?: bool
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized))
     recoveryRequired = false
     lastStorageError = null
+    window.dispatchEvent(new Event(AO_SALVAR))
     return true
   } catch {
     setStorageError('Não foi possível salvar os dados neste navegador. Verifique o espaço disponível e as permissões de armazenamento.')

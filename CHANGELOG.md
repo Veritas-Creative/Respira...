@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added (2026-12-29, Salvar na nuvem)
+- "Salvar na nuvem" em Config e "Já tenho um código" na entrada: os registros abrem em qualquer aparelho, sem cadastro, cifrados com o código da pessoa.
+
+### Changed (2026-12-29)
+- "Apagar dados da nuvem" apaga da nuvem e deste aparelho. Com a nuvem desligada, o botão é "Apagar meus dados".
+- Exportar e importar backup saíram de Config. Quem já tem um arquivo antigo abre em `/recovery`.
+- Textos da entrada mais curtos.
+
 ### Added (2026-12-28, contagem anônima)
 - Banco próprio com o número de aparelhos, aparelhos ativos por dia e instalações. Nenhum registro da pessoa é enviado; a tela de entrada explica.
 

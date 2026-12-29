@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import { AlertTriangle, ShieldCheck } from 'lucide-react'
 import { clearAppData, getStorageError, loadAppData } from '@/lib/storage'
 import BackupControls from '@/components/BackupControls'
+import { abrirNuvem, buscarNuvem, useNuvem } from '@/components/Nuvem'
 
 export default function RecoveryPage() {
   const router = useRouter()
+  const nuvem = useNuvem()
   const [error, setError] = useState<string | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -15,6 +17,16 @@ export default function RecoveryPage() {
     loadAppData()
     setError(getStorageError())
   }, [])
+
+  function trazerDaNuvem() {
+    if (!clearAppData()) {
+      setError(getStorageError() || 'Não foi possível preparar este aparelho.')
+      return
+    }
+    if (nuvem) buscarNuvem()
+    else abrirNuvem()
+    router.replace('/onboarding')
+  }
 
   function resetCorruptData() {
     if (!clearAppData()) {
@@ -40,23 +52,29 @@ export default function RecoveryPage() {
         <section className="glass-card p-5">
           <h2 className="font-semibold">O armazenamento local precisa de atenção.</h2>
           <p className="mt-2 text-sm leading-6 text-suave">
-            O Respira encontrou dados inválidos e bloqueou novas gravações para evitar sobrescrever o conteúdo original. Nenhum dado foi enviado a um servidor.
+            O Respira encontrou dados inválidos e bloqueou novas gravações para evitar sobrescrever o conteúdo original.
           </p>
           {error && <p role="alert" className="mt-3 rounded-xl border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{error}</p>}
         </section>
 
         <section className="glass-card p-5 flex flex-col gap-3">
-          <h2 className="font-semibold">1. Restaurar um backup</h2>
+          <h2 className="font-semibold">1. Trazer da nuvem</h2>
           <p className="text-sm leading-6 text-suave">
-            Se você exportou um backup JSON, importe-o abaixo. O arquivo será validado antes de substituir os dados locais.
+            Se você usa Salvar na nuvem, seus registros voltam com o seu código. O conteúdo com defeito deste aparelho é substituído.
           </p>
-          <BackupControls showExport={false} />
+          <button type="button" onClick={trazerDaNuvem} className="rounded-xl bg-acao px-4 py-3 font-semibold text-sobre">
+            Trazer da nuvem
+          </button>
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-suave">Tenho um arquivo de backup antigo</summary>
+            <BackupControls />
+          </details>
         </section>
 
         <section className="glass-card p-5 flex flex-col gap-3">
           <h2 className="font-semibold">2. Começar do zero</h2>
           <p className="text-sm leading-6 text-suave">
-            Use esta opção somente se não tiver um backup ou não quiser recuperar o histórico atual. A ação apaga os dados locais do Respira neste navegador.
+            Use esta opção só se não usa a nuvem ou não quer recuperar o histórico atual. A ação apaga os dados locais do Respira neste navegador.
           </p>
           {!confirmReset ? (
             <button type="button" onClick={() => setConfirmReset(true)} className="rounded-xl border border-rosa/30 px-4 py-3 text-sm font-semibold text-rosa">
@@ -76,7 +94,7 @@ export default function RecoveryPage() {
 
         <p className="flex items-start gap-2 text-xs leading-5 text-tenue">
           <ShieldCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-          Seus dados ficam neste navegador. Para evitar perdas, exporte backups periodicamente e guarde-os em local privado.
+          Para não perder seus registros, ligue Salvar na nuvem, em Config.
         </p>
       </div>
     </main>

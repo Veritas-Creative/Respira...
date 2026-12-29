@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getStorageError, loadAppData, saveAppData } from '@/lib/storage'
 import { formatDateTimeLocal, parseDateTimeLocal } from '@/lib/dates'
@@ -11,6 +11,7 @@ import { ChevronRight, ChevronLeft, Leaf, Wallet, HeartPulse, Cigarette } from '
 import { formatCurrency } from '@/lib/stats'
 import InstallApp from '@/components/InstallApp'
 import Credit from '@/components/Credit'
+import { abrirNuvem } from '@/components/Nuvem'
 
 // ─── Steps ───────────────────────────────────────────────────
 
@@ -47,6 +48,12 @@ export default function OnboardingPage() {
     quitReason: '',
     selectedTriggers: [] as string[],
   })
+
+  // Quem entra com o código recebe o perfil da nuvem e não precisa responder tudo de novo.
+  useEffect(() => {
+    const data = loadAppData()
+    if (data.profile && data.settings.hasCompletedOnboarding) router.replace('/home')
+  }, [router])
 
   const stepIndex = STEP_ORDER.indexOf(step)
   const totalSteps = STEP_ORDER.length - 2 // exclude welcome and done
@@ -184,9 +191,12 @@ export default function OnboardingPage() {
               >
                 Começar
               </button>
+              <button type="button" onClick={abrirNuvem} className="min-h-11 w-full rounded-2xl py-3 font-semibold text-tinta underline underline-offset-4">
+                Já tenho um código
+              </button>
               <InstallApp />
               <p className="text-center text-tenue text-xs">
-                Sem conta. Seus registros pessoais ficam no dispositivo. O app só conta, sem saber quem é, visitas (Vercel Analytics), aparelhos e instalações.
+                Sem cadastro. Contamos visitas e instalações sem saber quem é você.
               </p>
             </div>
           </div>
@@ -503,8 +513,8 @@ export default function OnboardingPage() {
               <p className="text-tinta text-sm font-semibold">Como o Respira vai ajudar</p>
               <p className="text-suave text-sm leading-relaxed mt-1">
                 Você poderá acompanhar o tempo sem fumar, o dinheiro economizado e os cigarros evitados.
-                Quando a vontade aparecer, terá o SOS para atravessar aquele momento. Seus registros
-                pessoais continuam salvos no seu dispositivo. Para entender o uso do app, contamos visitas (Vercel Analytics) e, com um número sorteado, aparelhos e instalações. Seus dados de tabagismo não são enviados.
+                Quando a vontade aparecer, terá o SOS para atravessar aquele momento. Para abrir seus
+                registros em outro aparelho, use Salvar na nuvem, em Config. Eles vão cifrados, e só o seu código abre.
               </p>
               {form.quitReason && (
                 <p className="text-verde text-xs mt-3">
