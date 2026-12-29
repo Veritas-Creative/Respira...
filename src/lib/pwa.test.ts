@@ -34,7 +34,7 @@ describe('recursos PWA', () => {
   })
 
   it('as telas usam o logo leve, não o ícone de 1 MB (deixava a abertura lenta)', () => {
-    const logo = readFileSync(join(process.cwd(), 'public', 'icons', 'logo-192.webp'))
+    const logo = readFileSync(join(process.cwd(), 'public', 'icons', 'pulmao-logo.webp'))
     expect(logo.length).toBeLessThan(20000)
     for (const tela of ['page.tsx', 'home/page.tsx', 'onboarding/page.tsx']) {
       const codigo = readFileSync(join(process.cwd(), 'src', 'app', tela), 'utf8')

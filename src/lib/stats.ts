@@ -80,3 +80,16 @@ export function nextSavingsMilestone(
   const pct = Math.max(0, Math.min(100, ((saved - prev) / (next.amount - prev)) * 100))
   return { ...next, pct, missing: next.amount - saved }
 }
+
+const DAY_MARKS = [1, 3, 7, 14, 21, 30, 60, 90, 120, 180, 270, 365]
+
+/** Próxima marca de dias sem fumar e quanto dela já passou (0 a 1), para encher os pulmões da tela inicial. */
+export function nextDayMark(seconds: number): { days: number; level: number; label: string } {
+  const elapsed = Math.max(0, seconds) / 86400
+  const days = DAY_MARKS.find(mark => mark > elapsed) ?? (Math.floor(elapsed / 365) + 1) * 365
+  const missing = days - elapsed
+  const whole = Math.ceil(missing)
+  const goal = days === 1 ? 'completar 1 dia' : `${days} dias`
+  const label = missing <= 1 ? `Falta menos de 1 dia para ${goal}` : `Faltam ${whole} dias para ${goal}`
+  return { days, level: elapsed / days, label }
+}

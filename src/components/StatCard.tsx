@@ -15,18 +15,18 @@ export default function StatCard({ label, value, sub, icon, highlight, className
     <div
       className={clsx(
         'glass-card p-4 flex flex-col gap-1 transition-transform duration-200 active:scale-[0.98]',
-        highlight && 'border-[rgba(56,189,248,0.3)] bg-[rgba(56,189,248,0.05)]',
+        highlight && 'border-tinta/30 bg-tinta/5',
         className
       )}
     >
       {icon && (
-        <div className="text-[#38BDF8] mb-1">{icon}</div>
+        <div className="text-azul mb-1">{icon}</div>
       )}
-      <p className="text-[#A7B4C2] text-xs font-medium uppercase tracking-wide">{label}</p>
-      <p className={clsx('text-2xl font-bold leading-tight', highlight ? 'gradient-text' : 'text-[#F8FAFC]')}>
+      <p className="text-suave text-xs font-medium">{label}</p>
+      <p className={clsx('text-2xl font-bold leading-tight', 'text-tinta')}>
         {value}
       </p>
-      {sub && <p className="text-[#A7B4C2] text-xs">{sub}</p>}
+      {sub && <p className="text-suave text-xs">{sub}</p>}
     </div>
   )
 }

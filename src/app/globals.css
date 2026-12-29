@@ -1,16 +1,41 @@
 @import "tailwindcss";
 
-:root {
-  --respira-blue: #38BDF8;
-  --respira-green: #34D399;
-  --respira-bg: #07111A;
-  --respira-card: #0F1B24;
-  --respira-card2: #162230;
-  --respira-text: #F8FAFC;
-  --respira-muted: #A7B4C2;
-  --respira-amber: #FBBF24;
-  --respira-rose: #FB7185;
-  --respira-border: rgba(56, 189, 248, 0.15);
+/* Cores com nome. Dia: fundo claro. Noite (.noite): fluxo SOS, mais calmo para a hora da vontade. */
+@theme {
+  --font-sans: 'Urbanist Variable', system-ui, -apple-system, sans-serif;
+  --color-fundo: #F4FBFE;
+  --color-cartao: #FFFFFF;
+  --color-fraco: #D6EEF8;
+  --color-vazio: #C4E3DC;
+  --color-tinta: #0B2E4F;
+  --color-suave: #3D5B75;
+  --color-tenue: #4A6780;
+  --color-azul: #14639B;
+  --color-verde: #0F6E4C;
+  --color-folha: #23A67B;
+  --color-acao: #0B2E4F;
+  --color-sobre: #FFFFFF;
+  --color-ambar: #8A5300;
+  --color-rosa: #B0371B;
+  --color-coral: #FF7A59;
+  --color-coral-texto: #2E0D03;
+}
+
+.noite {
+  --color-fundo: #0B2E4F;
+  --color-cartao: #133D63;
+  --color-fraco: #1C4C78;
+  --color-vazio: #2A5A80;
+  --color-tinta: #FFFFFF;
+  --color-suave: #D6EEF8;
+  --color-tenue: #B9D6E6;
+  --color-azul: #9AD8F2;
+  --color-verde: #6FE0B3;
+  --color-folha: #5FD6A8;
+  --color-acao: #FFFFFF;
+  --color-sobre: #0B2E4F;
+  --color-ambar: #FFD08A;
+  --color-rosa: #FFB8A6;
 }
 
 * {
@@ -21,9 +46,9 @@
 html,
 body {
   height: 100%;
-  background-color: var(--respira-bg);
-  color: var(--respira-text);
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background-color: var(--color-fundo);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }
@@ -31,15 +56,9 @@ body {
 /* Scrollbar custom */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.2); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: rgba(11, 46, 79, 0.25); border-radius: 2px; }
 
 /* Animations */
-@keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.8; }
-  70% { transform: scale(1.4); opacity: 0; }
-  100% { transform: scale(1.4); opacity: 0; }
-}
-
 @keyframes breathe-in {
   0% { transform: scale(1); }
   50% { transform: scale(1.15); }
@@ -56,36 +75,12 @@ body {
   100% { transform: translateY(0); opacity: 1; }
 }
 
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(56, 189, 248, 0.6), 0 0 60px rgba(52, 211, 153, 0.3); }
-}
-
-@keyframes caju-glow {
-  0%, 100% {
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.10), 0 0 20px rgba(56, 189, 248, 0.06);
-    border-color: rgba(56, 189, 248, 0.28);
-  }
-  50% {
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.26), 0 0 30px rgba(56, 189, 248, 0.10);
-    border-color: rgba(56, 189, 248, 0.48);
-  }
-}
-
-@keyframes counter-tick {
-  0% { transform: translateY(-4px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
-}
-
 .animate-float-up { animation: float-up 0.4s ease-out forwards; }
 .animate-slide-in { animation: slide-in-bottom 0.5s ease-out forwards; }
-.animate-glow { animation: glow-pulse 3s ease-in-out infinite; }
 .animate-breathe { animation: breathe-in 4s ease-in-out infinite; }
-.animate-caju-glow { animation: caju-glow 3.2s ease-in-out infinite; }
 
 /* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .animate-caju-glow { animation: none; }
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
@@ -94,75 +89,46 @@ body {
   }
 }
 
-/* SOS pulse ring */
-.sos-pulse-ring {
-  animation: pulse-ring 2s ease-out infinite;
+/* Cartão */
+@layer components {
+  .glass-card {
+    background: var(--color-cartao);
+    border: 1px solid color-mix(in srgb, var(--color-tinta) 14%, transparent);
+    border-radius: 1.5rem;
+  }
 }
 
-/* Glass card */
-.glass-card {
-  background: rgba(15, 27, 36, 0.8);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--respira-border);
-  border-radius: 1.25rem;
-}
-
-/* Gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, var(--respira-blue), var(--respira-green));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+:focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; }
 
 /* Bottom nav safe area */
 .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 .mb-nav { padding-bottom: 120px; }
-.mb-nav-curta { padding-bottom: 88px; }
+.mb-nav-curta { padding-bottom: 104px; }
 /* Tela inicial: ocupa a altura da tela menos a barra de baixo, sem rolar. Em tela muito baixa, rola. */
-.tela-inicio { height: calc(100dvh - 88px - env(safe-area-inset-bottom)); min-height: 560px; }
-/* Botão SOS que cresce ou encolhe com o espaço livre (entre 112 e 160 px) */
-.respira-anel { width: clamp(9.5rem, 27dvh, 16rem); height: clamp(9.5rem, 27dvh, 16rem); }
-.sos-fit { width: clamp(7rem, 22dvh, 10rem); height: clamp(7rem, 22dvh, 10rem); }
+.tela-inicio { height: calc(100dvh - 100px - env(safe-area-inset-bottom)); min-height: 520px; }
+/* Pulmões da respiração: crescem ou encolhem com a altura da tela */
+.respira-anel { width: clamp(9rem, 29dvh, 18rem); }
 
 
 /* Respiração SOS: ciclo contínuo de 4s inspirando, 4s segurando, 6s expirando e 2s de pausa. */
 @keyframes respira-breathing-cycle {
-  0% { transform: scale(1); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  25% { transform: scale(1.18); animation-timing-function: linear; }
-  50% { transform: scale(1.18); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
-  87.5%, 100% { transform: scale(1); }
-}
-
-@keyframes respira-breathing-glow {
-  0%, 100% { opacity: 0.35; }
-  25%, 50% { opacity: 0.8; }
-  87.5% { opacity: 0.35; }
+  0% { transform: scale(0.8); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  25% { transform: scale(1.04); animation-timing-function: linear; }
+  50% { transform: scale(1.04); animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  87.5%, 100% { transform: scale(0.8); }
 }
 
 .respira-breathing-orb {
   animation-name: respira-breathing-cycle;
   animation-iteration-count: infinite;
   animation-timing-function: linear;
-  box-shadow: 0 0 30px rgba(56, 189, 248, 0.08), inset 0 0 28px rgba(52, 211, 153, 0.06);
   will-change: transform;
 }
 
-.respira-breathing-halo {
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(52, 211, 153, 0.08) 48%, transparent 72%);
-  animation-name: respira-breathing-cycle, respira-breathing-glow;
-  animation-duration: 16s, 16s;
-  animation-iteration-count: infinite, infinite;
-  animation-timing-function: linear, ease-in-out;
-  will-change: transform, opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .respira-breathing-orb,
-  .respira-breathing-halo {
+  .respira-breathing-orb {
     animation: none !important;
     transform: none !important;
-    will-change: auto;
   }
 }
 

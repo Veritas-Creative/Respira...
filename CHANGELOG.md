@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed (2026-12-28, identidade Pulmão)
+- Símbolo novo: duas folhas como pulmões e, embaixo, o cigarro quebrado. O cigarro só aparece no ícone e na marca, nunca no Início nem no SOS, para não despertar vontade.
+- Início claro: os pulmões enchem até a próxima marca de dias (1, 3, 7, 14, 21, 30...). Tempo, economia, evitados, vontades vencidas, próxima conquista, SOS e as duas ações continuam.
+- SOS em azul-escuro, com pulmões que crescem ao inspirar e a tela "Que alívio." no fim.
+- Cores agora têm nome em `src/app/globals.css` (`fundo`, `tinta`, `coral`...); a classe `.noite` troca a paleta do SOS.
+- Fonte Urbanist dentro do projeto, sem depender do Google Fonts. Ícones e favicon novos em `public/icons/pulmao*`.
+- Link "Mais apps" ao lado do @jamesoliveiramg.
+
 ### Changed (2026-12-16, tela única)
 - Início cabe inteiro no celular (testado em 360×740 e 390×844), sem rolar: tempo sem fumar, economia, cigarros evitados, vontades vencidas, barra da próxima conquista, botão SOS e duas ações. Inspirado no painel do Quit Tracker.
 - Saíram do Início os botões repetidos "Estou com vontade" (é o SOS) e "Ver progresso" (está na barra). O crédito foi para Config.

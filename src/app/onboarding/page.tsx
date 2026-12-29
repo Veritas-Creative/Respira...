@@ -129,24 +129,24 @@ export default function OnboardingPage() {
     : 0
 
   return (
-    <div className="min-h-screen bg-[#07111A] flex flex-col">
+    <div className="min-h-screen bg-fundo flex flex-col">
       {/* Top progress bar */}
       {showProgress && (
-        <div className="h-1 bg-[#162230]">
+        <div className="h-1 bg-fraco">
           <div
-            className="h-full bg-gradient-to-r from-[#38BDF8] to-[#34D399] transition-all duration-500"
+            className="h-full bg-folha transition-all duration-500"
             style={{ width: `${progressValue}%` }}
           />
         </div>
       )}
 
       <div className="flex-1 flex flex-col max-w-md mx-auto w-full px-6 py-8">
-        {saveError && <p role="alert" className="mb-4 rounded-xl border border-[#FB7185]/30 bg-[#FB7185]/10 p-3 text-sm text-[#FDA4AF]">{saveError}</p>}
+        {saveError && <p role="alert" className="mb-4 rounded-xl border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{saveError}</p>}
         {/* Back button */}
         {step !== 'welcome' && step !== 'done' && (
           <button
             onClick={back}
-            className="flex items-center gap-1 text-[#A7B4C2] text-sm mb-8 w-fit"
+            className="flex items-center gap-1 text-suave text-sm mb-8 w-fit"
           >
             <ChevronLeft size={18} /> Voltar
           </button>
@@ -158,18 +158,18 @@ export default function OnboardingPage() {
             <div className="flex flex-col items-center gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/icons/logo-192.webp" width={192} height={192} decoding="async"
+                src="/icons/pulmao-logo.webp" width={192} height={192} decoding="async"
                 alt="Respira"
-                className="w-24 h-24 rounded-3xl shadow-xl shadow-[#38BDF8]/20"
+                className="w-24 h-24 rounded-3xl"
               />
               <div className="text-center">
-                <h1 className="text-4xl font-bold gradient-text">Respira.</h1>
-                <p className="text-[#A7B4C2] text-base mt-2">Uma vontade de cada vez.</p>
+                <h1 className="text-4xl font-bold ">Respira</h1>
+                <p className="text-suave text-base mt-2">Uma vontade de cada vez.</p>
               </div>
             </div>
 
             <div className="glass-card p-5 text-center">
-              <p className="text-[#F8FAFC] leading-relaxed text-sm">
+              <p className="text-tinta leading-relaxed text-sm">
                 Um espaço só seu. Sem julgamento, sem pressão.
                 <br />
                 Aqui você vai no seu ritmo.
@@ -180,12 +180,12 @@ export default function OnboardingPage() {
               <button
                 onClick={next}
                 id="btn-onboarding-start"
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-semibold text-base shadow-lg shadow-[#38BDF8]/25 active:scale-[0.98] transition-transform"
+                className="w-full py-4 rounded-2xl bg-acao text-sobre font-semibold text-base active:scale-[0.98] transition-transform"
               >
                 Começar
               </button>
               <InstallApp />
-              <p className="text-center text-[#64748B] text-xs">
+              <p className="text-center text-tenue text-xs">
                 Sem conta. Seus registros pessoais ficam no dispositivo. O app registra visualizações de páginas via Vercel Analytics.
               </p>
             </div>
@@ -196,11 +196,11 @@ export default function OnboardingPage() {
         {step === 'cigarettes-per-day' && (
           <div className="flex-1 flex flex-col gap-8 animate-float-up">
             <div>
-              <p className="text-[#A7B4C2] text-sm">Pergunta 1 de {totalSteps}</p>
-              <h2 className="text-2xl font-bold text-[#F8FAFC] mt-2">
+              <p className="text-suave text-sm">Pergunta 1 de {totalSteps}</p>
+              <h2 className="text-2xl font-bold text-tinta mt-2">
                 Quantos cigarros você fumava por dia?
               </h2>
-              <p className="text-[#A7B4C2] text-sm mt-1">Uma estimativa está ótima.</p>
+              <p className="text-suave text-sm mt-1">Uma estimativa está ótima.</p>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -214,13 +214,13 @@ export default function OnboardingPage() {
                   className={clsx(
                     'py-4 rounded-xl border text-left px-5 transition-all',
                     form.cigarettesPerDay === String(n)
-                      ? 'border-[#38BDF8] bg-[rgba(56,189,248,0.1)] text-[#38BDF8]'
-                      : 'border-[rgba(56,189,248,0.15)] text-[#F8FAFC]'
+                      ? 'border-azul bg-tinta/10 text-azul'
+                      : 'border-tinta/15 text-tinta'
                   )}
                 >
                   <span className="font-semibold">{n} cigarros</span>
-                  {n === 20 && <span className="text-[#A7B4C2] text-sm ml-2">— 1 maço</span>}
-                  {n === 40 && <span className="text-[#A7B4C2] text-sm ml-2">— 2 maços</span>}
+                  {n === 20 && <span className="text-suave text-sm ml-2">(1 maço)</span>}
+                  {n === 40 && <span className="text-suave text-sm ml-2">(2 maços)</span>}
                 </button>
               ))}
               <div className="flex gap-2 items-center mt-1">
@@ -231,12 +231,12 @@ export default function OnboardingPage() {
                   placeholder="Outro número..."
                   value={form.cigarettesPerDay && ![5,10,15,20,30,40].includes(Number(form.cigarettesPerDay)) ? form.cigarettesPerDay : ''}
                   onChange={e => setForm(f => ({ ...f, cigarettesPerDay: e.target.value }))}
-                  className="flex-1 bg-[#162230] border border-[rgba(56,189,248,0.15)] rounded-xl px-4 py-3 text-[#F8FAFC] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#38BDF8]"
+                  className="flex-1 bg-fraco border border-tinta/15 rounded-xl px-4 py-3 text-tinta placeholder-tenue text-sm focus:outline-none focus:border-azul"
                 />
                 <button
                   onClick={next}
                   disabled={!form.cigarettesPerDay}
-                  className="px-4 py-3 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-medium disabled:opacity-40"
+                  className="px-4 py-3 rounded-xl bg-acao text-sobre font-medium disabled:opacity-40"
                 >
                   <ChevronRight size={20} />
                 </button>
@@ -249,11 +249,11 @@ export default function OnboardingPage() {
         {step === 'pack-price' && (
           <div className="flex-1 flex flex-col gap-8 animate-float-up">
             <div>
-              <p className="text-[#A7B4C2] text-sm">Pergunta 2 de {totalSteps}</p>
-              <h2 className="text-2xl font-bold text-[#F8FAFC] mt-2">
+              <p className="text-suave text-sm">Pergunta 2 de {totalSteps}</p>
+              <h2 className="text-2xl font-bold text-tinta mt-2">
                 Quanto custa o maço que você fumava?
               </h2>
-              <p className="text-[#A7B4C2] text-sm mt-1">Isso ajuda a calcular o dinheiro economizado.</p>
+              <p className="text-suave text-sm mt-1">Isso ajuda a calcular o dinheiro economizado.</p>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -267,8 +267,8 @@ export default function OnboardingPage() {
                   className={clsx(
                     'py-4 rounded-xl border text-left px-5 transition-all',
                     form.packPrice === String(n)
-                      ? 'border-[#38BDF8] bg-[rgba(56,189,248,0.1)] text-[#38BDF8]'
-                      : 'border-[rgba(56,189,248,0.15)] text-[#F8FAFC]'
+                      ? 'border-azul bg-tinta/10 text-azul'
+                      : 'border-tinta/15 text-tinta'
                   )}
                 >
                   R$ {n},00
@@ -276,7 +276,7 @@ export default function OnboardingPage() {
               ))}
               <div className="flex gap-2 items-center mt-1">
                 <div className="relative flex-1">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A7B4C2] text-sm">R$</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-suave text-sm">R$</span>
                   <input
                     type="number"
                     min="1"
@@ -284,13 +284,13 @@ export default function OnboardingPage() {
                     placeholder="Outro valor..."
                     value={form.packPrice && ![8,10,12,15,18,20].includes(Number(form.packPrice)) ? form.packPrice : ''}
                     onChange={e => setForm(f => ({ ...f, packPrice: e.target.value }))}
-                    className="w-full bg-[#162230] border border-[rgba(56,189,248,0.15)] rounded-xl pl-10 pr-4 py-3 text-[#F8FAFC] placeholder-[#64748B] text-sm focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full bg-fraco border border-tinta/15 rounded-xl pl-10 pr-4 py-3 text-tinta placeholder-tenue text-sm focus:outline-none focus:border-azul"
                   />
                 </div>
                 <button
                   onClick={next}
                   disabled={!form.packPrice}
-                  className="px-4 py-3 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-medium disabled:opacity-40"
+                  className="px-4 py-3 rounded-xl bg-acao text-sobre font-medium disabled:opacity-40"
                 >
                   <ChevronRight size={20} />
                 </button>
@@ -303,8 +303,8 @@ export default function OnboardingPage() {
         {step === 'cigarettes-per-pack' && (
           <div className="flex-1 flex flex-col gap-8 animate-float-up">
             <div>
-              <p className="text-[#A7B4C2] text-sm">Pergunta 3 de {totalSteps}</p>
-              <h2 className="text-2xl font-bold text-[#F8FAFC] mt-2">
+              <p className="text-suave text-sm">Pergunta 3 de {totalSteps}</p>
+              <h2 className="text-2xl font-bold text-tinta mt-2">
                 Quantos cigarros vêm no maço?
               </h2>
             </div>
@@ -319,11 +319,11 @@ export default function OnboardingPage() {
                   className={clsx(
                     'py-4 rounded-xl border text-left px-5 transition-all',
                     form.cigarettesPerPack === String(n)
-                      ? 'border-[#38BDF8] bg-[rgba(56,189,248,0.1)] text-[#38BDF8] font-semibold'
-                      : 'border-[rgba(56,189,248,0.15)] text-[#F8FAFC]'
+                      ? 'border-azul bg-tinta/10 text-azul font-semibold'
+                      : 'border-tinta/15 text-tinta'
                   )}
                 >
-                  {n} cigarros {n === 20 && '— padrão'}
+                  {n} cigarros {n === 20 && '(padrão)'}
                 </button>
               ))}
             </div>
@@ -334,11 +334,11 @@ export default function OnboardingPage() {
         {step === 'last-smoked' && (
           <div className="flex-1 flex flex-col gap-8 animate-float-up">
             <div>
-              <p className="text-[#A7B4C2] text-sm">Pergunta 4 de {totalSteps}</p>
-              <h2 className="text-2xl font-bold text-[#F8FAFC] mt-2">
+              <p className="text-suave text-sm">Pergunta 4 de {totalSteps}</p>
+              <h2 className="text-2xl font-bold text-tinta mt-2">
                 Quando foi o último cigarro?
               </h2>
-              <p className="text-[#A7B4C2] text-sm mt-1">O contador começa a partir daqui.</p>
+              <p className="text-suave text-sm mt-1">O contador começa a partir daqui.</p>
             </div>
             <div className="flex flex-col gap-4">
               <input
@@ -346,21 +346,21 @@ export default function OnboardingPage() {
                 value={form.lastSmoked ? formatDateTimeLocal(new Date(form.lastSmoked)) : ''}
                 onChange={e => setForm(f => ({ ...f, lastSmoked: parseDateTimeLocal(e.target.value) || '' }))}
                 max={formatDateTimeLocal(new Date())}
-                className="w-full bg-[#162230] border border-[rgba(56,189,248,0.15)] rounded-xl px-4 py-3.5 text-[#F8FAFC] text-sm focus:outline-none focus:border-[#38BDF8] [color-scheme:dark]"
+                className="w-full bg-fraco border border-tinta/15 rounded-xl px-4 py-3.5 text-tinta text-sm focus:outline-none focus:border-azul "
               />
               <button
                 onClick={() => {
                   setForm(f => ({ ...f, lastSmoked: new Date().toISOString() }))
                   next()
                 }}
-                className="py-3 rounded-xl border border-[rgba(56,189,248,0.2)] text-[#A7B4C2] text-sm"
+                className="py-3 rounded-xl border border-tinta/20 text-suave text-sm"
               >
                 Agora mesmo
               </button>
               <button
                 onClick={next}
                 disabled={!form.lastSmoked}
-                className="py-4 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-semibold disabled:opacity-40"
+                className="py-4 rounded-2xl bg-acao text-sobre font-semibold disabled:opacity-40"
               >
                 Continuar
               </button>
@@ -372,11 +372,11 @@ export default function OnboardingPage() {
         {step === 'quit-reason' && (
           <div className="flex-1 flex flex-col gap-8 animate-float-up">
             <div>
-              <p className="text-[#A7B4C2] text-sm">Pergunta 5 de {totalSteps}</p>
-              <h2 className="text-2xl font-bold text-[#F8FAFC] mt-2">
+              <p className="text-suave text-sm">Pergunta 5 de {totalSteps}</p>
+              <h2 className="text-2xl font-bold text-tinta mt-2">
                 Qual é o seu principal motivo para parar?
               </h2>
-              <p className="text-[#A7B4C2] text-sm mt-1">Esse motivo vai aparecer nos momentos difíceis.</p>
+              <p className="text-suave text-sm mt-1">Esse motivo vai aparecer nos momentos difíceis.</p>
             </div>
             <div className="flex flex-col gap-2">
               {quitReasons.map(reason => (
@@ -389,8 +389,8 @@ export default function OnboardingPage() {
                   className={clsx(
                     'py-3.5 rounded-xl border text-left px-5 transition-all text-sm',
                     form.quitReason === reason
-                      ? 'border-[#34D399] bg-[rgba(52,211,153,0.1)] text-[#34D399]'
-                      : 'border-[rgba(56,189,248,0.15)] text-[#F8FAFC]'
+                      ? 'border-verde bg-verde/10 text-verde'
+                      : 'border-tinta/15 text-tinta'
                   )}
                 >
                   {reason}
@@ -404,11 +404,11 @@ export default function OnboardingPage() {
         {step === 'triggers' && (
           <div className="flex-1 flex flex-col gap-8 animate-float-up">
             <div>
-              <p className="text-[#A7B4C2] text-sm">Pergunta 6 de {totalSteps}</p>
-              <h2 className="text-2xl font-bold text-[#F8FAFC] mt-2">
+              <p className="text-suave text-sm">Pergunta 6 de {totalSteps}</p>
+              <h2 className="text-2xl font-bold text-tinta mt-2">
                 Quais são seus principais gatilhos?
               </h2>
-              <p className="text-[#A7B4C2] text-sm mt-1">Selecione quantos quiser. Você pode editar depois.</p>
+              <p className="text-suave text-sm mt-1">Selecione quantos quiser. Você pode editar depois.</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {defaultTriggers.filter(t => t.id !== 'outro').map(t => (
@@ -418,8 +418,8 @@ export default function OnboardingPage() {
                   className={clsx(
                     'flex flex-col items-center gap-1 p-3 rounded-xl border text-xs transition-all',
                     form.selectedTriggers.includes(t.id)
-                      ? 'border-[#38BDF8] bg-[rgba(56,189,248,0.1)] text-[#38BDF8]'
-                      : 'border-[rgba(56,189,248,0.15)] text-[#A7B4C2]'
+                      ? 'border-azul bg-tinta/10 text-azul'
+                      : 'border-tinta/15 text-suave'
                   )}
                 >
                   <span className="text-2xl">{t.emoji}</span>
@@ -429,7 +429,7 @@ export default function OnboardingPage() {
             </div>
             <button
               onClick={next}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-semibold"
+              className="w-full py-4 rounded-2xl bg-acao text-sobre font-semibold"
             >
               {form.selectedTriggers.length > 0 ? `Continuar (${form.selectedTriggers.length} selecionados)` : 'Pular'}
             </button>
@@ -440,51 +440,51 @@ export default function OnboardingPage() {
         {step === 'done' && (
           <div className="flex-1 flex flex-col gap-5 animate-float-up pb-8">
             <div className="flex flex-col items-center text-center gap-3 pt-2">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#38BDF8] to-[#34D399] flex items-center justify-center shadow-xl shadow-[#38BDF8]/20">
-                <Leaf size={32} className="text-white" />
+              <div className="w-16 h-16 rounded-2xl bg-acao flex items-center justify-center">
+                <Leaf size={32} className="text-sobre" />
               </div>
-              <p className="text-[#34D399] text-xs font-semibold uppercase tracking-[0.18em]">Antes de começar</p>
-              <h2 className="text-3xl font-bold text-[#F8FAFC]">O que é o Respira?</h2>
-              <p className="text-[#A7B4C2] text-sm leading-relaxed">
+              <p className="text-verde text-xs font-semibold">Antes de começar</p>
+              <h2 className="text-3xl font-bold text-tinta">O que é o Respira?</h2>
+              <p className="text-suave text-sm leading-relaxed">
                 O Respira é um app gratuito para apoiar você a parar de fumar, uma vontade de cada vez.
                 A ideia é ajudar a interromper o ciclo da dependência da nicotina e reduzir a exposição
-                contínua à fumaça do tabaco — sem culpa e sem pressão.
+                contínua à fumaça do tabaco, sem culpa e sem pressão.
               </p>
             </div>
 
             <div className="glass-card p-5">
               <div className="flex items-center gap-2 mb-4">
-                <Wallet size={18} className="text-[#38BDF8]" />
-                <h3 className="text-[#F8FAFC] font-semibold">Quanto esse hábito representa no bolso</h3>
+                <Wallet size={18} className="text-azul" />
+                <h3 className="text-tinta font-semibold">Quanto esse hábito representa no bolso</h3>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-[#07111A]/70 p-3">
-                  <p className="text-[#A7B4C2] text-xs">Em 30 dias</p>
-                  <p className="text-2xl font-bold text-[#F8FAFC] mt-1">{formatCurrency(monthlySmokingCost)}</p>
+                <div className="rounded-xl bg-fundo/70 p-3">
+                  <p className="text-suave text-xs">Em 30 dias</p>
+                  <p className="text-2xl font-bold text-tinta mt-1">{formatCurrency(monthlySmokingCost)}</p>
                 </div>
-                <div className="rounded-xl bg-[#07111A]/70 p-3">
-                  <p className="text-[#A7B4C2] text-xs">Em um ano</p>
-                  <p className="text-2xl font-bold text-[#F8FAFC] mt-1">{formatCurrency(annualSmokingCost)}</p>
+                <div className="rounded-xl bg-fundo/70 p-3">
+                  <p className="text-suave text-xs">Em um ano</p>
+                  <p className="text-2xl font-bold text-tinta mt-1">{formatCurrency(annualSmokingCost)}</p>
                 </div>
               </div>
-              <p className="text-[#64748B] text-xs mt-3">
+              <p className="text-tenue text-xs mt-3">
                 Estimativa com base no consumo e no preço informados, mantendo o mesmo padrão por 30 ou 365 dias.
               </p>
             </div>
 
             <div className="glass-card p-5">
               <div className="flex items-center gap-2 mb-3">
-                <HeartPulse size={18} className="text-[#FB7185]" />
-                <h3 className="text-[#F8FAFC] font-semibold">O impacto vai além do dinheiro</h3>
+                <HeartPulse size={18} className="text-rosa" />
+                <h3 className="text-tinta font-semibold">O impacto vai além do dinheiro</h3>
               </div>
-              <p className="text-[#A7B4C2] text-sm leading-relaxed">
+              <p className="text-suave text-sm leading-relaxed">
                 O tabagismo aumenta o risco de doenças cardiovasculares, doenças respiratórias crônicas
                 e diversos tipos de câncer. Isso não é uma previsão sobre o que vai acontecer com você:
                 é um alerta sobre riscos associados ao consumo de tabaco.
               </p>
-              <div className="mt-4 rounded-xl bg-[#07111A]/70 p-3 flex items-center gap-3">
-                <Cigarette size={20} className="text-[#FBBF24] shrink-0" />
-                <p className="text-sm text-[#F8FAFC]">
+              <div className="mt-4 rounded-xl bg-fundo/70 p-3 flex items-center gap-3">
+                <Cigarette size={20} className="text-ambar shrink-0" />
+                <p className="text-sm text-tinta">
                   No padrão informado, seriam cerca de{' '}
                   <strong>{new Intl.NumberFormat('pt-BR').format(annualCigarettes)} cigarros por ano</strong>.
                 </p>
@@ -493,27 +493,27 @@ export default function OnboardingPage() {
                 href="https://www.gov.br/inca/pt-br/assuntos/causas-e-prevencao-do-cancer/tabagismo"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block text-xs text-[#38BDF8] underline underline-offset-2 mt-3"
+                className="inline-block text-xs text-azul underline underline-offset-2 mt-3"
               >
                 Fonte: Instituto Nacional de Câncer (INCA)
               </a>
             </div>
 
-            <div className="rounded-xl border border-[rgba(52,211,153,0.2)] bg-[rgba(52,211,153,0.06)] p-4">
-              <p className="text-[#F8FAFC] text-sm font-semibold">Como o Respira vai ajudar</p>
-              <p className="text-[#A7B4C2] text-sm leading-relaxed mt-1">
+            <div className="rounded-xl border border-verde/20 bg-verde/6 p-4">
+              <p className="text-tinta text-sm font-semibold">Como o Respira vai ajudar</p>
+              <p className="text-suave text-sm leading-relaxed mt-1">
                 Você poderá acompanhar o tempo sem fumar, o dinheiro economizado e os cigarros evitados.
                 Quando a vontade aparecer, terá o SOS para atravessar aquele momento. Seus registros
                 pessoais continuam salvos no seu dispositivo. Para entender o uso do app, o Vercel Analytics registra visualizações de páginas; seus dados de tabagismo não são enviados.
               </p>
               {form.quitReason && (
-                <p className="text-[#34D399] text-xs mt-3">
+                <p className="text-verde text-xs mt-3">
                   Seu motivo para começar: {form.quitReason}.
                 </p>
               )}
             </div>
 
-            <p className="text-[#64748B] text-xs text-center leading-relaxed">
+            <p className="text-tenue text-xs text-center leading-relaxed">
               O Respira é uma ferramenta de apoio, não um tratamento médico e não substitui acompanhamento
               profissional. O SUS oferece tratamento para quem deseja parar de fumar.
             </p>
@@ -521,7 +521,7 @@ export default function OnboardingPage() {
             <button
               id="btn-onboarding-done"
               onClick={finish}
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-bold text-lg shadow-lg shadow-[#38BDF8]/25"
+              className="w-full py-4 rounded-2xl bg-acao text-sobre font-bold text-lg"
             >
               Começar minha jornada
             </button>

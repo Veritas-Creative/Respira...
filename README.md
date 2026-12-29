@@ -1,4 +1,4 @@
-<p align="center"><img src="public/icons/icon-192.png" width="96" alt="Ícone do Respira"></p>
+<p align="center"><img src="public/icons/pulmao-192.png" width="96" alt="Ícone do Respira"></p>
 
 # Respira
 

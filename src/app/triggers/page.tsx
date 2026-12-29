@@ -59,34 +59,34 @@ export default function TriggersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#07111A] flex flex-col pb-safe mb-nav">
+    <div className="min-h-screen bg-fundo flex flex-col pb-safe mb-nav">
       <div className="max-w-md mx-auto w-full px-5 pt-10 flex flex-col gap-5">
 
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <BookOpen size={18} className="text-[#38BDF8]" />
-              <h1 className="text-xl font-bold text-[#F8FAFC]">Diário de gatilhos</h1>
+              <BookOpen size={18} className="text-azul" />
+              <h1 className="text-xl font-bold text-tinta">Diário de gatilhos</h1>
             </div>
-            <p className="text-[#A7B4C2] text-sm mt-0.5">
+            <p className="text-suave text-sm mt-0.5">
               {logs.length > 0 ? `${logs.length} registros` : 'Nenhum registro ainda'}
             </p>
           </div>
           <button
             id="btn-new-trigger"
             onClick={() => setShowForm(true)}
-            className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#38BDF8] to-[#34D399] flex items-center justify-center shadow-lg shadow-[#38BDF8]/25"
+            className="w-10 h-10 rounded-xl bg-acao flex items-center justify-center"
           >
-            <Plus size={20} className="text-white" />
+            <Plus size={20} className="text-sobre" />
           </button>
         </div>
 
-        {saveError && <p role="alert" className="rounded-xl border border-[#FB7185]/30 bg-[#FB7185]/10 p-3 text-sm text-[#FDA4AF]">{saveError}</p>}
+        {saveError && <p role="alert" className="rounded-xl border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{saveError}</p>}
 
         {/* Success message toast */}
         {successMessage && (
-          <div className="bg-[rgba(52,211,153,0.1)] text-[#34D399] border border-[rgba(52,211,153,0.2)] p-3.5 rounded-xl text-sm font-medium animate-float-up flex items-center justify-center gap-2">
+          <div className="bg-verde/10 text-verde border border-verde/20 p-3.5 rounded-xl text-sm font-medium animate-float-up flex items-center justify-center gap-2">
             <span>{successMessage}</span>
           </div>
         )}
@@ -94,7 +94,7 @@ export default function TriggersPage() {
         {/* Form inline */}
         {showForm && (
           <div className="glass-card p-5 animate-slide-in">
-            <h2 className="text-[#F8FAFC] font-semibold mb-4">Novo registro</h2>
+            <h2 className="text-tinta font-semibold mb-4">Novo registro</h2>
             <TriggerForm onSave={handleSave} onCancel={() => setShowForm(false)} />
           </div>
         )}
@@ -102,12 +102,12 @@ export default function TriggersPage() {
         {/* Empty state */}
         {logs.length === 0 && !showForm && (
           <div className="flex-1 flex flex-col items-center justify-center gap-4 py-20 text-center">
-            <div className="w-16 h-16 rounded-full bg-[#0F1B24] border border-[rgba(56,189,248,0.15)] flex items-center justify-center">
-              <BookOpen size={28} className="text-[#A7B4C2]" />
+            <div className="w-16 h-16 rounded-full bg-cartao border border-tinta/15 flex items-center justify-center">
+              <BookOpen size={28} className="text-suave" />
             </div>
             <div>
-              <p className="text-[#F8FAFC] font-medium">Nenhum gatilho registrado</p>
-              <p className="text-[#A7B4C2] text-sm mt-1">
+              <p className="text-tinta font-medium">Nenhum gatilho registrado</p>
+              <p className="text-suave text-sm mt-1">
                 Quando bater vontade, registre aqui.
                 <br />
                 Com o tempo, padrões ficam claros.
@@ -115,7 +115,7 @@ export default function TriggersPage() {
             </div>
             <button
               onClick={() => setShowForm(true)}
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-medium text-sm"
+              className="px-6 py-3 rounded-xl bg-acao text-sobre font-medium text-sm"
             >
               Registrar primeiro gatilho
             </button>
@@ -132,24 +132,24 @@ export default function TriggersPage() {
                 className={clsx(
                   'glass-card p-4 flex gap-3 w-full text-left cursor-pointer active:scale-[0.98] transition-transform',
                   log.resisted
-                    ? 'border-[rgba(52,211,153,0.15)]'
-                    : 'border-[rgba(251,113,133,0.15)]'
+                    ? 'border-verde/15'
+                    : 'border-rosa/15'
                 )}
               >
                 <div className="text-2xl shrink-0 pt-0.5">{getTriggerEmoji(log.trigger)}</div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[#F8FAFC] font-medium text-sm truncate">
+                    <p className="text-tinta font-medium text-sm truncate">
                       {getTriggerLabel(log.trigger)}
                     </p>
                     <div className="flex items-center gap-1 shrink-0">
                       {log.resisted
-                        ? <CigaretteOff size={14} className="text-[#34D399]" />
-                        : <Cigarette size={14} className="text-[#FB7185]" />}
+                        ? <CigaretteOff size={14} className="text-verde" />
+                        : <Cigarette size={14} className="text-rosa" />}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[#A7B4C2] text-xs">{formatDate(log.timestamp)}</span>
+                    <span className="text-suave text-xs">{formatDate(log.timestamp)}</span>
                     {log.mood && <span className="text-xs">{getMoodEmoji(log.mood)}</span>}
                     {/* Intensity dots */}
                     <div className="flex gap-0.5 ml-auto">
@@ -158,14 +158,14 @@ export default function TriggersPage() {
                           key={n}
                           className={clsx(
                             'w-1.5 h-1.5 rounded-full',
-                            n <= log.intensity ? 'bg-[#38BDF8]' : 'bg-[#162230]'
+                            n <= log.intensity ? 'bg-azul' : 'bg-fraco'
                           )}
                         />
                       ))}
                     </div>
                   </div>
                   {log.notes && (
-                    <p className="text-[#A7B4C2] text-xs mt-1.5 line-clamp-2">{log.notes}</p>
+                    <p className="text-suave text-xs mt-1.5 line-clamp-2">{log.notes}</p>
                   )}
                 </div>
               </button>

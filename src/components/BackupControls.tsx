@@ -34,13 +34,13 @@ export default function BackupControls({ showExport = true }: BackupControlsProp
             id="btn-export-backup"
             type="button"
             onClick={handleExport}
-            className="flex items-center gap-3 w-full py-3.5 px-4 rounded-xl bg-[#162230] border border-[rgba(56,189,248,0.15)] text-[#F8FAFC] text-sm font-medium transition-colors active:bg-[#1e2f3f]"
+            className="flex items-center gap-3 w-full py-3.5 px-4 rounded-xl bg-fraco border border-tinta/15 text-tinta text-sm font-medium transition-colors active:bg-fraco"
           >
-            <Download size={18} className="text-[#38BDF8]" />
+            <Download size={18} className="text-azul" />
             Exportar backup (.json)
           </button>
           {exportStatus && (
-            <div role={exportStatus.success ? 'status' : 'alert'} className={'flex items-center gap-2 p-3 rounded-xl text-sm ' + (exportStatus.success ? 'bg-[rgba(52,211,153,0.1)] text-[#34D399] border border-[rgba(52,211,153,0.2)]' : 'bg-[rgba(251,113,133,0.1)] text-[#FB7185] border border-[rgba(251,113,133,0.2)]')}>
+            <div role={exportStatus.success ? 'status' : 'alert'} className={'flex items-center gap-2 p-3 rounded-xl text-sm ' + (exportStatus.success ? 'bg-verde/10 text-verde border border-verde/20' : 'bg-rosa/10 text-rosa border border-rosa/20')}>
               {exportStatus.success ? <Check size={16} /> : <AlertCircle size={16} />}
               {exportStatus.message}
             </div>
@@ -52,9 +52,9 @@ export default function BackupControls({ showExport = true }: BackupControlsProp
         id="btn-import-backup"
         type="button"
         onClick={() => fileInputRef.current?.click()}
-        className="flex items-center gap-3 w-full py-3.5 px-4 rounded-xl bg-[#162230] border border-[rgba(56,189,248,0.15)] text-[#F8FAFC] text-sm font-medium transition-colors active:bg-[#1e2f3f]"
+        className="flex items-center gap-3 w-full py-3.5 px-4 rounded-xl bg-fraco border border-tinta/15 text-tinta text-sm font-medium transition-colors active:bg-fraco"
       >
-        <Upload size={18} className="text-[#34D399]" />
+        <Upload size={18} className="text-verde" />
         Importar backup (.json)
       </button>
 
@@ -70,7 +70,7 @@ export default function BackupControls({ showExport = true }: BackupControlsProp
         <div
           role={importStatus.success ? 'status' : 'alert'}
           aria-live="polite"
-          className={'flex items-center gap-2 p-3 rounded-xl text-sm ' + (importStatus.success ? 'bg-[rgba(52,211,153,0.1)] text-[#34D399] border border-[rgba(52,211,153,0.2)]' : 'bg-[rgba(251,113,133,0.1)] text-[#FB7185] border border-[rgba(251,113,133,0.2)]')}
+          className={'flex items-center gap-2 p-3 rounded-xl text-sm ' + (importStatus.success ? 'bg-verde/10 text-verde border border-verde/20' : 'bg-rosa/10 text-rosa border border-rosa/20')}
         >
           {importStatus.success ? <Check size={16} /> : <AlertCircle size={16} />}
           {importStatus.message}

@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { addCravingLog, getStorageError } from '@/lib/storage'
+import { addCravingLog, getStorageError, loadAppData } from '@/lib/storage'
 import type { CravingLog } from '@/types'
 import TimerBreathing from '@/components/TimerBreathing'
+import Pulmoes from '@/components/Pulmoes'
 import MotivationalPhrase from '@/components/MotivationalPhrase'
 import TriggerForm from '@/components/TriggerForm'
 import BottomNav from '@/components/BottomNav'
@@ -32,6 +33,8 @@ export default function SOSPage() {
   const [completionPhrase] = useState(
     () => sosCompletionPhrases[Math.floor(Math.random() * sosCompletionPhrases.length)]
   )
+
+  const resisted = phase === 'done' ? loadAppData().cravingLogs.filter(log => log.resisted).length : 0
 
   function handleTimerComplete() {
     setPhase('phrase')
@@ -71,45 +74,43 @@ export default function SOSPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#07111A] flex flex-col pb-safe mb-nav-curta">
+    <div className="noite min-h-dvh bg-fundo text-tinta flex flex-col pb-safe mb-nav-curta">
       <div className="max-w-md mx-auto w-full flex flex-col flex-1">
 
         {/* Header */}
         <div className="flex items-center gap-3 px-5 pt-4 pb-2">
-          <Link href="/home" id="btn-sos-back" className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#0F1B24] border border-[rgba(56,189,248,0.15)]">
-            <ArrowLeft size={18} className="text-[#A7B4C2]" />
+          <Link href="/home" id="btn-sos-back" className="w-10 h-10 flex items-center justify-center rounded-xl bg-cartao border border-tinta/15">
+            <ArrowLeft size={18} className="text-suave" />
           </Link>
           <div>
-            <h1 className="text-lg font-bold text-[#F8FAFC]">SOS Vontade</h1>
-            <p className="text-[#A7B4C2] text-xs">
+            <h1 className="text-lg font-bold text-tinta">SOS Vontade</h1>
+            <p className="text-suave text-xs">
               {phase === 'breathing' && 'Respira. Só isso agora.'}
               {phase === 'phrase' && 'Você está atravessando.'}
               {phase === 'tips' && 'Escolha uma ação para agora.'}
               {phase === 'log' && 'O que ativou isso?'}
-              {phase === 'done' && (outcome === 'resisted' ? 'Você conseguiu. 💚' : 'Registro concluído sem julgamento.')}
+              {phase === 'done' && (outcome === 'resisted' ? 'Você conseguiu.' : 'Registro concluído sem julgamento.')}
             </p>
           </div>
         </div>
 
-        {saveError && <p role="alert" className="mx-5 mb-3 rounded-xl border border-[#FB7185]/30 bg-[#FB7185]/10 p-3 text-sm text-[#FDA4AF]">{saveError}</p>}
+        {saveError && <p role="alert" className="mx-5 mb-3 rounded-xl border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{saveError}</p>}
 
         {/* ── FASE: BREATHING ── */}
         {phase === 'breathing' && (
           <div className="flex-1 flex flex-col items-center justify-center px-6 gap-3 animate-float-up">
-            <div className="text-center">
-              <p className="text-[#A7B4C2] text-sm leading-relaxed">
-                Você não precisa vencer a vida inteira agora.
-                <br />
-                <span className="text-[#38BDF8] font-medium">Só os próximos 3 minutos.</span>
-              </p>
-            </div>
+            <p className="text-center text-base leading-relaxed text-suave">
+              Você não precisa vencer a vida inteira agora.
+              <br />
+              <span className="font-bold text-tinta">Só os próximos 3 minutos.</span>
+            </p>
 
             <TimerBreathing totalSeconds={180} onComplete={handleTimerComplete} />
 
             <div className="flex flex-col gap-3 w-full">
               <button
                 onClick={handleTimerComplete}
-                className="w-full py-3 rounded-xl text-[#A7B4C2] text-sm border border-[rgba(56,189,248,0.15)] active:bg-[#162230] transition-colors"
+                className="w-full py-3 rounded-xl text-suave text-sm border border-tinta/15 active:bg-fraco transition-colors"
               >
                 Avançar sem timer
               </button>
@@ -120,11 +121,9 @@ export default function SOSPage() {
         {/* ── FASE: PHRASE ── */}
         {phase === 'phrase' && (
           <div className="flex-1 flex flex-col items-center justify-center px-8 gap-10 animate-float-up">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#38BDF8]/20 to-[#34D399]/20 border border-[#34D399]/40 flex items-center justify-center animate-breathe">
-              <span className="text-2xl">🍃</span>
-            </div>
+            <Pulmoes className="w-40 animate-breathe" />
 
-            <div className="glass-card p-6 w-full border-[rgba(52,211,153,0.2)]">
+            <div className="glass-card p-6 w-full border-verde/20">
               <MotivationalPhrase className="text-lg font-medium leading-relaxed" interval={10000} />
             </div>
 
@@ -132,15 +131,15 @@ export default function SOSPage() {
               <button
                 id="btn-sos-to-tips"
                 onClick={() => setPhase('tips')}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-semibold shadow-lg shadow-[#38BDF8]/25"
+                className="w-full py-4 rounded-2xl bg-acao text-sobre font-semibold"
               >
                 Continua aqui ↓
               </button>
               <button
                 onClick={() => setPhase('breathing')}
-                className="text-[#A7B4C2] text-sm text-center underline underline-offset-4"
+                className="text-suave text-sm text-center underline underline-offset-4"
               >
-                Ainda estou com vontade — voltar à respiração
+                Ainda estou com vontade, voltar à respiração
               </button>
             </div>
           </div>
@@ -150,8 +149,8 @@ export default function SOSPage() {
         {phase === 'tips' && (
           <div className="flex-1 flex flex-col px-6 py-6 gap-8 animate-float-up">
             <div className="text-center">
-              <h2 className="text-xl font-bold text-[#F8FAFC]">Escolha uma ação para agora.</h2>
-              <p className="text-[#A7B4C2] text-sm mt-1">Uma só. Pequenas ações quebram o ciclo da fissura.</p>
+              <h2 className="text-xl font-bold text-tinta">Escolha uma ação para agora.</h2>
+              <p className="text-suave text-sm mt-1">Uma só. Pequenas ações quebram o ciclo da fissura.</p>
             </div>
 
             <div className="flex flex-col gap-3" role="group" aria-label="Ações para agora">
@@ -163,16 +162,16 @@ export default function SOSPage() {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setChosenTip(id)}
-                    className={`glass-card p-4 min-h-[56px] flex items-center gap-4 text-left w-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
-                      selected ? 'ring-2 ring-[#34D399] bg-[#34D399]/10' : 'active:bg-[#162230]'
+                    className={`glass-card p-4 min-h-[56px] flex items-center gap-4 text-left w-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-azul ${
+                      selected ? 'ring-2 ring-verde bg-verde/10' : 'active:bg-fraco'
                     }`}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#38BDF8]/20 to-[#34D399]/20 flex items-center justify-center shrink-0">
-                      {selected ? <CheckCircle size={18} className="text-[#34D399]" /> : <Icon size={18} className="text-[#38BDF8]" />}
+                    <div className="w-10 h-10 rounded-xl bg-fraco flex items-center justify-center shrink-0">
+                      {selected ? <CheckCircle size={18} className="text-verde" /> : <Icon size={18} className="text-azul" />}
                     </div>
                     <div>
-                      <p className="text-[#F8FAFC] font-medium text-base">{label}</p>
-                      <p className="text-[#A7B4C2] text-sm">{desc}</p>
+                      <p className="text-tinta font-medium text-base">{label}</p>
+                      <p className="text-suave text-sm">{desc}</p>
                     </div>
                   </button>
                 )
@@ -180,7 +179,7 @@ export default function SOSPage() {
             </div>
 
             {chosen && (
-              <p role="status" className="glass-card p-4 text-center text-[#F8FAFC] text-base leading-relaxed border-[rgba(52,211,153,0.3)]">
+              <p role="status" className="glass-card p-4 text-center text-tinta text-base leading-relaxed border-verde/30">
                 Boa escolha. {chosen.confirm}
               </p>
             )}
@@ -189,13 +188,13 @@ export default function SOSPage() {
               <button
                 id="btn-sos-to-log"
                 onClick={() => setPhase('log')}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-semibold"
+                className="w-full py-4 rounded-2xl bg-acao text-sobre font-semibold"
               >
                 Registrar o que aconteceu
               </button>
               <button
                 onClick={handleSkipLog}
-                className="text-[#A7B4C2] text-sm text-center underline underline-offset-4"
+                className="text-suave text-sm text-center underline underline-offset-4"
               >
                 Pular registro
               </button>
@@ -207,8 +206,8 @@ export default function SOSPage() {
         {phase === 'log' && (
           <div className="flex-1 flex flex-col px-6 py-4 overflow-y-auto animate-float-up">
             <div className="mb-5">
-              <h2 className="text-lg font-bold text-[#F8FAFC]">Registrar o gatilho</h2>
-              <p className="text-[#A7B4C2] text-sm mt-1">
+              <h2 className="text-lg font-bold text-tinta">Registrar o gatilho</h2>
+              <p className="text-suave text-sm mt-1">
                 Entender o que ativou a vontade ajuda na próxima vez.
               </p>
             </div>
@@ -223,36 +222,38 @@ export default function SOSPage() {
         {/* ── FASE: DONE ── */}
         {phase === 'done' && (
           <div className="flex-1 flex flex-col items-center justify-center px-8 gap-8 animate-float-up text-center">
-            <div className="relative">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#38BDF8] to-[#34D399] flex items-center justify-center shadow-xl shadow-[#34D399]/30">
-                <CheckCircle size={40} className="text-white" />
+            {outcome === 'resisted' ? (
+              <>
+                <Pulmoes className="w-full max-w-64" />
+                <div>
+                  <h2 className="text-6xl leading-none font-bold tracking-tighter">Que alívio.</h2>
+                  <p className="mt-4 text-xl leading-snug font-semibold text-suave">{completionPhrase}</p>
+                  {resisted > 0 && (
+                    <p className="mt-4 text-lg font-bold text-verde">{resisted} {resisted === 1 ? 'vontade vencida' : 'vontades vencidas'}</p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div>
+                <h2 className="text-3xl font-bold">Você registrou o que aconteceu.</h2>
+                <p className="mt-3 text-base leading-relaxed text-suave">
+                  Uma recaída não apaga seu esforço.<br />Use esse registro para entender o gatilho e recomeçar sem culpa.
+                </p>
               </div>
-              {/* Sparkles */}
-              <div className="absolute -top-1 -right-1 text-xl animate-bounce">✨</div>
-              <div className="absolute -bottom-1 -left-1 text-lg animate-bounce" style={{ animationDelay: '0.2s' }}>🍃</div>
-            </div>
-
-            <div>
-              <h2 className="text-3xl font-bold text-[#F8FAFC]">{outcome === 'resisted' ? completionPhrase : 'Você registrou o que aconteceu.'}</h2>
-              <p className="text-[#A7B4C2] mt-3 leading-relaxed text-sm">
-                {outcome === 'resisted'
-                  ? <>Mais uma vontade atravessada.<br />Esse momento é seu.</>
-                  : <>Uma recaída não apaga seu esforço.<br />Use esse registro para entender o gatilho e recomeçar sem culpa.</>}
-              </p>
-            </div>
+            )}
 
             <div className="flex flex-col gap-3 w-full">
               <Link
                 href="/home"
                 id="btn-sos-done-home"
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#38BDF8] to-[#34D399] text-white font-semibold text-center block"
+                className="w-full py-4 rounded-2xl bg-acao text-sobre font-semibold text-center block"
               >
                 Voltar ao início
               </Link>
               <Link
                 href="/progress"
                 id="btn-sos-done-progress"
-                className="w-full py-3 rounded-2xl border border-[rgba(56,189,248,0.2)] text-[#A7B4C2] text-sm text-center block"
+                className="w-full py-3 rounded-2xl border border-tinta/20 text-suave text-sm text-center block"
               >
                 Ver meu progresso
               </Link>

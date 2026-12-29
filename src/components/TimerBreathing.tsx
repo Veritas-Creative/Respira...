@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Pulmoes from '@/components/Pulmoes'
 
 type Phase = 'inspira' | 'segura' | 'expira' | 'pausa'
 
@@ -80,75 +81,29 @@ export default function TimerBreathing({ totalSeconds = 180, onComplete }: Timer
   }, [isRunning])
 
   const step = breathingSteps[stepIndex]
-  const progress = 1 - secondsLeft / safeTotalSeconds
   const minutes = Math.floor(secondsLeft / 60)
   const secs = secondsLeft % 60
   const timeLabel = minutes + ':' + secs.toString().padStart(2, '0')
-  const radius = 90
-  const circumference = 2 * Math.PI * radius
-  const strokeDashoffset = circumference * (1 - progress)
-
-  const phaseColor: Record<Phase, string> = {
-    inspira: '#38BDF8',
-    segura: '#34D399',
-    expira: '#A7B4C2',
-    pausa: '#64748B',
-  }
-
   const animationStyle = {
     animationDuration: breathingCycleSeconds + 's',
     animationPlayState: isRunning ? 'running' as const : 'paused' as const,
   }
 
   return (
-    <div className="flex w-full flex-col items-center gap-3">
-      <div className="text-center">
-        <p className="text-sm font-medium tracking-wide text-[#A7B4C2]">RESPIRAÇÃO GUIADA</p>
-        <p className="mt-1 text-xs text-[#64748B]">Siga a esfera. Sem pressa.</p>
+    <div className="flex w-full flex-col items-center gap-[clamp(0.5rem,1.8dvh,1.25rem)] text-center">
+      <div className="respira-anel flex items-center justify-center" role="img" aria-label="Os pulmões de folha crescem ao inspirar e diminuem ao expirar">
+        <div data-testid="breathing-orb" className="respira-breathing-orb w-full" style={animationStyle}>
+          <Pulmoes className="w-full" />
+        </div>
       </div>
 
-      <div className="respira-anel relative flex items-center justify-center" aria-label="Animação de respiração guiada">
-        <div
-          aria-hidden="true"
-          className="respira-breathing-halo pointer-events-none absolute h-[69%] w-[69%] rounded-full"
-          style={animationStyle}
-        />
-
-        <svg
-          className="absolute inset-[3%] h-[94%] w-[94%] -rotate-90"
-          viewBox="0 0 240 240"
-          aria-hidden="true"
-        >
-          <circle
-            cx="120"
-            cy="120"
-            r={radius}
-            fill="none"
-            stroke="rgba(167,180,194,0.12)"
-            strokeWidth="5"
-          />
-          <circle
-            cx="120"
-            cy="120"
-            r={radius}
-            fill="none"
-            stroke={phaseColor[step.phase]}
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
-            style={{ transition: 'stroke-dashoffset 1s linear, stroke 0.6s ease' }}
-          />
-        </svg>
-
-        <div
-          data-testid="breathing-orb"
-          className="respira-breathing-orb relative flex h-[56%] w-[56%] flex-col items-center justify-center rounded-full border border-[#38BDF8]/30 bg-gradient-to-br from-[#38BDF8]/20 to-[#34D399]/20"
-          style={animationStyle}
-        >
-          <span className="text-3xl font-semibold tabular-nums tracking-tight text-[#F8FAFC]">{timeLabel}</span>
-          <span aria-hidden="true" className="mt-1 text-xs text-[#A7B4C2]">{step.label}</span>
-        </div>
+      <div>
+        <p role="status" aria-live="polite" aria-atomic="true" className="text-[clamp(2.75rem,7dvh,4rem)] leading-none font-bold tracking-tighter text-tinta">
+          {step.label}
+        </p>
+        <p className="mt-2 text-xl font-semibold text-suave tabular-nums">
+          {stepSecondsLeft} {stepSecondsLeft === 1 ? 'segundo' : 'segundos'}
+        </p>
       </div>
 
       <div className="flex items-center gap-2" aria-label="Fases da respiração">
@@ -157,35 +112,27 @@ export default function TimerBreathing({ totalSeconds = 180, onComplete }: Timer
             key={breathingStep.phase}
             aria-label={breathingStep.label.replace('...', '')}
             aria-current={index === stepIndex ? 'step' : undefined}
-            className={'h-1.5 rounded-full transition-all duration-500 ' + (
-              index === stepIndex ? 'w-8' : 'w-2 bg-[#A7B4C2]/25'
-            )}
-            style={index === stepIndex ? { backgroundColor: phaseColor[breathingStep.phase] } : undefined}
+            className={'h-2 rounded-full transition-all duration-500 ' + (index === stepIndex ? 'w-8 bg-folha' : 'w-2 bg-tinta/30')}
           />
         ))}
       </div>
 
-      <div className="px-4 text-center">
-        <p role="status" aria-live="polite" aria-atomic="true" className="text-xl font-semibold" style={{ color: phaseColor[step.phase] }}>
-          {step.label}
-        </p>
-        <p className="mt-1 text-sm text-[#A7B4C2]">
-          {stepSecondsLeft}s restantes nesta fase
-        </p>
-        <p className="mx-auto mt-3 max-w-xs text-xs leading-5 text-[#64748B]">
-          Se segurar o ar causar desconforto, não force: respire normalmente.
-        </p>
-      </div>
+      <p className="mx-auto max-w-xs text-sm leading-6 text-suave">
+        Se segurar o ar causar desconforto, não force: respire normalmente.
+      </p>
 
-      <button
-        type="button"
-        onClick={() => setIsRunning(running => !running)}
-        aria-pressed={!isRunning}
-        aria-label={isRunning ? 'Pausar respiração guiada' : 'Retomar respiração guiada'}
-        className="rounded-full border border-[rgba(56,189,248,0.2)] px-5 py-2.5 text-sm font-medium text-[#A7B4C2] transition-colors hover:border-[rgba(56,189,248,0.45)] hover:text-[#F8FAFC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38BDF8]"
-      >
-        {isRunning ? 'Pausar' : 'Continuar'}
-      </button>
+      <div className="flex w-full items-center justify-between">
+        <span className="text-3xl font-bold tabular-nums text-tinta">{timeLabel}</span>
+        <button
+          type="button"
+          onClick={() => setIsRunning(running => !running)}
+          aria-pressed={!isRunning}
+          aria-label={isRunning ? 'Pausar respiração guiada' : 'Retomar respiração guiada'}
+          className="min-h-14 rounded-full bg-acao px-8 text-lg font-bold text-sobre"
+        >
+          {isRunning ? 'Pausar' : 'Continuar'}
+        </button>
+      </div>
     </div>
   )
 }

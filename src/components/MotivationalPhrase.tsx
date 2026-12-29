@@ -28,7 +28,7 @@ export default function MotivationalPhrase({
 
   return (
     <p
-      className={`text-center text-[#F8FAFC] font-medium leading-relaxed transition-opacity duration-400 ${
+      className={`text-center text-tinta font-medium leading-relaxed transition-opacity duration-400 ${
         visible ? 'opacity-100' : 'opacity-0'
       } ${className}`}
     >

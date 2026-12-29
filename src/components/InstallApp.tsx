@@ -76,19 +76,19 @@ export default function InstallApp() {
   return (
     <>
       <button type="button" onClick={install} className="glass-card flex w-full items-center gap-3 p-4 text-left">
-        <Smartphone size={22} className="shrink-0 text-[#38BDF8]" aria-hidden="true" />
+        <Smartphone size={22} className="shrink-0 text-azul" aria-hidden="true" />
         <span>
-          <span className="block font-medium text-[#F8FAFC]">Salvar no celular</span>
-          <span className="block text-sm text-[#A7B4C2]">Abre como app, até sem internet.</span>
+          <span className="block font-medium text-tinta">Salvar no celular</span>
+          <span className="block text-sm text-suave">Abre como app, até sem internet.</span>
         </span>
       </button>
-      <dialog ref={dialog} aria-labelledby="install-title" onClick={event => { if (event.target === dialog.current) dialog.current?.close() }} className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-[rgba(56,189,248,0.2)] bg-[#0F1B27] p-0 text-[#F8FAFC] backdrop:bg-black/70">
+      <dialog ref={dialog} aria-labelledby="install-title" onClick={event => { if (event.target === dialog.current) dialog.current?.close() }} className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-tinta/20 bg-cartao p-0 text-tinta backdrop:bg-black/70">
         {help && (
           <div className="flex flex-col gap-4 p-5">
             <h2 id="install-title" className="text-lg font-bold">{help.title}</h2>
             <ol className="flex list-decimal flex-col gap-2 pl-5 leading-6">{help.items.map(item => <li key={item}>{item}</li>)}</ol>
-            <p className="text-sm leading-6 text-[#A7B4C2]">{help.note}</p>
-            <button type="button" onClick={() => dialog.current?.close()} className="rounded-xl bg-[#38BDF8] py-3 font-semibold text-[#07111A]">Entendi</button>
+            <p className="text-sm leading-6 text-suave">{help.note}</p>
+            <button type="button" onClick={() => dialog.current?.close()} className="rounded-xl bg-azul py-3 font-semibold text-fundo">Entendi</button>
           </div>
         )}
       </dialog>

@@ -32,7 +32,7 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
       onClick={onClose}
     >
       <div
-        className="bg-[#0F1B24] rounded-t-3xl sm:rounded-3xl w-full max-w-md p-6 border border-[rgba(56,189,248,0.15)] max-h-[85vh] overflow-y-auto animate-slide-in"
+        className="bg-cartao rounded-t-3xl sm:rounded-3xl w-full max-w-md p-6 border border-tinta/15 max-h-[85vh] overflow-y-auto animate-slide-in"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -40,14 +40,14 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
           <div className="flex items-center gap-3">
             <span className="text-4xl">{trigger?.emoji ?? '💭'}</span>
             <div>
-              <h2 className="text-[#F8FAFC] font-bold text-lg">{trigger?.label ?? log.trigger}</h2>
+              <h2 className="text-tinta font-bold text-lg">{trigger?.label ?? log.trigger}</h2>
               <div className="flex items-center gap-1.5 mt-0.5">
                 {log.resisted ? (
-                  <span className="flex items-center gap-1 text-[#34D399] text-xs font-medium">
+                  <span className="flex items-center gap-1 text-verde text-xs font-medium">
                     <CigaretteOff size={12} /> Resistiu
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1 text-[#FB7185] text-xs font-medium">
+                  <span className="flex items-center gap-1 text-rosa text-xs font-medium">
                     <Cigarette size={12} /> Fumou
                   </span>
                 )}
@@ -56,7 +56,7 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#162230] flex items-center justify-center text-[#A7B4C2] hover:text-[#F8FAFC] transition-colors"
+            className="w-8 h-8 rounded-full bg-fraco flex items-center justify-center text-suave hover:text-tinta transition-colors"
           >
             <X size={16} />
           </button>
@@ -65,31 +65,31 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
         {/* Info rows */}
         <div className="flex flex-col gap-3">
           {/* Date/time */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-[#07111A]">
-            <Clock size={16} className="text-[#38BDF8] shrink-0" />
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-fundo">
+            <Clock size={16} className="text-azul shrink-0" />
             <div>
-              <p className="text-[#F8FAFC] text-sm font-medium capitalize">{formattedDate}</p>
-              <p className="text-[#A7B4C2] text-xs">{formattedTime}</p>
+              <p className="text-tinta text-sm font-medium capitalize">{formattedDate}</p>
+              <p className="text-suave text-xs">{formattedTime}</p>
             </div>
           </div>
 
           {/* Intensity */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-[#07111A]">
-            <Flame size={16} className="text-[#FBBF24] shrink-0" />
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-fundo">
+            <Flame size={16} className="text-ambar shrink-0" />
             <div className="flex-1">
-              <p className="text-[#A7B4C2] text-xs mb-1.5">Intensidade</p>
+              <p className="text-suave text-xs mb-1.5">Intensidade</p>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5].map(n => (
                   <div
                     key={n}
                     className={clsx(
                       'w-8 h-2 rounded-full transition-colors',
-                      n <= log.intensity ? 'bg-gradient-to-r from-[#38BDF8] to-[#34D399]' : 'bg-[#162230]'
+                      n <= log.intensity ? 'bg-folha' : 'bg-fraco'
                     )}
                   />
                 ))}
               </div>
-              <p className="text-[#A7B4C2] text-xs mt-1">
+              <p className="text-suave text-xs mt-1">
                 {log.intensity <= 2 ? 'Leve' : log.intensity <= 3 ? 'Moderada' : 'Forte'}
               </p>
             </div>
@@ -97,33 +97,33 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
 
           {/* Mood */}
           {mood && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-[#07111A]">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-fundo">
               <span className="text-xl shrink-0">{mood.emoji}</span>
               <div>
-                <p className="text-[#A7B4C2] text-xs">Humor</p>
-                <p className="text-[#F8FAFC] text-sm font-medium">{mood.label}</p>
+                <p className="text-suave text-xs">Humor</p>
+                <p className="text-tinta text-sm font-medium">{mood.label}</p>
               </div>
             </div>
           )}
 
           {/* Duration */}
           {log.durationMinutes != null && log.durationMinutes > 0 && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-[#07111A]">
-              <Clock size={16} className="text-[#A7B4C2] shrink-0" />
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-fundo">
+              <Clock size={16} className="text-suave shrink-0" />
               <div>
-                <p className="text-[#A7B4C2] text-xs">Durou</p>
-                <p className="text-[#F8FAFC] text-sm font-medium">{log.durationMinutes} minutos</p>
+                <p className="text-suave text-xs">Durou</p>
+                <p className="text-tinta text-sm font-medium">{log.durationMinutes} minutos</p>
               </div>
             </div>
           )}
 
           {/* Notes */}
           {log.notes && (
-            <div className="flex gap-3 p-3 rounded-xl bg-[#07111A]">
-              <MessageCircle size={16} className="text-[#A7B4C2] shrink-0 mt-0.5" />
+            <div className="flex gap-3 p-3 rounded-xl bg-fundo">
+              <MessageCircle size={16} className="text-suave shrink-0 mt-0.5" />
               <div>
-                <p className="text-[#A7B4C2] text-xs mb-1">Anotação</p>
-                <p className="text-[#F8FAFC] text-sm leading-relaxed whitespace-pre-wrap">{log.notes}</p>
+                <p className="text-suave text-xs mb-1">Anotação</p>
+                <p className="text-tinta text-sm leading-relaxed whitespace-pre-wrap">{log.notes}</p>
               </div>
             </div>
           )}

@@ -38,15 +38,15 @@ export default function MilestoneToast() {
 
   return (
     <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[200] w-[calc(100%-2.5rem)] max-w-sm animate-slide-in">
-      <div className="glass-card p-4 border-[rgba(52,211,153,0.3)] bg-[rgba(52,211,153,0.08)] flex items-center gap-3 shadow-lg shadow-[rgba(52,211,153,0.15)]">
+      <div className="glass-card p-4 border-verde/30 bg-cartao flex items-center gap-3">
         <span className="text-3xl shrink-0">{milestone.emoji}</span>
         <div className="min-w-0">
-          <p className="text-[#34D399] text-xs font-semibold uppercase tracking-wide">Marco atingido!</p>
-          <p className="text-[#F8FAFC] text-sm font-medium mt-0.5">{milestone.message}</p>
+          <p className="text-verde text-xs font-semibold">Marco atingido!</p>
+          <p className="text-tinta text-sm font-medium mt-0.5">{milestone.message}</p>
         </div>
         <button
           onClick={() => setVisible(false)}
-          className="shrink-0 text-[#A7B4C2] hover:text-[#F8FAFC] text-lg leading-none ml-auto"
+          className="shrink-0 text-suave hover:text-tinta text-lg leading-none ml-auto"
           aria-label="Fechar"
         >
           &times;

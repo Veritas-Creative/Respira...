@@ -1,21 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
-import { Inter } from 'next/font/google'
+import '@fontsource-variable/urbanist'
 import NotificationScheduler from '@/components/NotificationScheduler'
 import StorageRecoveryGuard from '@/components/StorageRecoveryGuard'
 import './globals.css'
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://respirabr.vercel.app'),
   applicationName: 'Respira',
   title: {
-    default: 'Respira — Uma vontade de cada vez',
+    default: 'Respira: Uma vontade de cada vez',
     template: '%s | Respira',
   },
   description:
@@ -25,22 +19,24 @@ export const metadata: Metadata = {
     url: 'https://respirabr.vercel.app',
     locale: 'pt_BR',
     siteName: 'Respira',
-    title: 'Respira — Uma vontade de cada vez',
+    title: 'Respira: Uma vontade de cada vez',
+    images: [{ url: '/icons/respira-og.png', width: 1200, height: 630 }],
     description: 'Apoio prático para atravessar a vontade de fumar, acompanhar seu progresso e aprender com os gatilhos. Os registros pessoais permanecem no dispositivo.',
   },
   twitter: {
-    card: 'summary',
-    title: 'Respira — Uma vontade de cada vez',
+    card: 'summary_large_image',
+    images: ['/icons/respira-og.png'],
+    title: 'Respira: Uma vontade de cada vez',
     description: 'Um app gratuito para apoiar quem quer parar de fumar. Os registros pessoais permanecem no dispositivo.',
   },
   manifest: '/manifest.json',
   icons: {
-    icon: '/icons/icon-192.png',
-    apple: '/icons/apple-180.png',
+    icon: [{ url: '/icons/pulmao.svg', type: 'image/svg+xml' }, { url: '/icons/pulmao-192.png', sizes: '192x192' }],
+    apple: '/icons/pulmao-apple-180.png',
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'Respira',
   },
   formatDetection: {
@@ -49,7 +45,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#07111A',
+  themeColor: '#F4FBFE',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -61,8 +57,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
-      <body className="bg-[#07111A] text-[#F8FAFC] font-sans antialiased min-h-screen">
+    <html lang="pt-BR">
+      <body className="bg-fundo text-tinta font-sans antialiased min-h-screen">
         <StorageRecoveryGuard />
         <NotificationScheduler />
         {children}

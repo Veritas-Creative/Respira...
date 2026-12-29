@@ -21,8 +21,8 @@ export async function showLocalNotification(
 
   const options: NotificationOptions = {
     body,
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
+    icon: '/icons/pulmao-192.png',
+    badge: '/icons/pulmao-192.png',
     tag: 'respira-reminder',
     data: { url },
   }

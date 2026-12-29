@@ -84,20 +84,20 @@ export default function DonationCard() {
   }
 
   return (
-    <div className="glass-card p-5 border-[rgba(52,211,153,0.2)] flex flex-col gap-4">
+    <div className="glass-card p-5 border-verde/20 flex flex-col gap-4">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#38BDF8]/20 to-[#34D399]/20 flex items-center justify-center">
-          <Heart size={18} className="text-[#34D399]" />
+        <div className="w-10 h-10 rounded-2xl bg-fraco flex items-center justify-center">
+          <Heart size={18} className="text-verde" />
         </div>
         <div>
-          <h3 className="text-[#F8FAFC] font-semibold text-sm">Apoio opcional</h3>
-          <p className="text-[#A7B4C2] text-xs">{donationConfig.authorName}</p>
+          <h3 className="text-tinta font-semibold text-sm">Apoio opcional</h3>
+          <p className="text-suave text-xs">{donationConfig.authorName}</p>
         </div>
       </div>
 
       {/* Text */}
-      <p className="text-[#A7B4C2] text-sm leading-relaxed">
+      <p className="text-suave text-sm leading-relaxed">
         O Respira é gratuito, sem anúncios e sem coleta de dados.
         Se quiser apoiar o projeto, sua contribuição ajuda a manter isso vivo.
       </p>
@@ -109,7 +109,7 @@ export default function DonationCard() {
         {showQRPix && (
           <div className="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl animate-slide-in justify-center">
             <QRCodeSVG value={generatePixPayload(donationConfig.pixKey, donationConfig.authorName)} size={150} level="M" />
-            <span className="text-[#07111A] text-[10px] font-bold uppercase tracking-wider">Escaneie o Pix</span>
+            <span className="text-[#0B2E4F] text-xs font-bold">Escaneie o Pix</span>
           </div>
         )}
 
@@ -117,30 +117,30 @@ export default function DonationCard() {
         {showQRBtc && (
           <div className="flex flex-col items-center gap-2 p-4 bg-white rounded-2xl animate-slide-in justify-center">
             <QRCodeSVG value={`bitcoin:${donationConfig.bitcoinAddress}`} size={150} level="M" />
-            <span className="text-[#07111A] text-[10px] font-bold uppercase tracking-wider">Escaneie o Bitcoin</span>
+            <span className="text-[#0B2E4F] text-xs font-bold">Escaneie o Bitcoin</span>
           </div>
         )}
 
         {/* Pix Box */}
-        <div className="bg-[#0F1B24] p-4 rounded-2xl border border-[rgba(56,189,248,0.08)] flex flex-col gap-2.5">
-          <span className="text-[#A7B4C2] text-[10px] font-bold uppercase tracking-wider">Chave Pix (Aleatória)</span>
-          <div className="bg-[#162230] rounded-xl px-3.5 py-2.5 text-[#F8FAFC] text-xs font-mono overflow-hidden text-ellipsis whitespace-nowrap border border-[rgba(56,189,248,0.05)]">
+        <div className="bg-cartao p-4 rounded-2xl border border-tinta/8 flex flex-col gap-2.5">
+          <span className="text-suave text-xs font-bold">Chave Pix (Aleatória)</span>
+          <div className="bg-fraco rounded-xl px-3.5 py-2.5 text-tinta text-xs font-mono overflow-hidden text-ellipsis whitespace-nowrap border border-tinta/5">
             {donationConfig.pixKey}
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={handleCopyPix}
-              className="flex-1 py-2.5 rounded-xl bg-gradient-to-br from-[#38BDF8]/10 to-[#34D399]/10 border border-[rgba(52,211,153,0.15)] text-[#F8FAFC] text-xs font-semibold hover:border-[rgba(52,211,153,0.3)] transition-colors active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-fraco border border-verde/15 text-tinta text-xs font-semibold hover:border-verde/30 transition-colors active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               {copiedPix ? (
                 <>
-                  <Check size={14} className="text-[#34D399]" />
-                  <span className="text-[#34D399]">Copiado!</span>
+                  <Check size={14} className="text-verde" />
+                  <span className="text-verde">Copiado!</span>
                 </>
               ) : (
                 <>
-                  <Copy size={14} className="text-[#38BDF8]" />
+                  <Copy size={14} className="text-azul" />
                   <span>Copiar Código</span>
                 </>
               )}
@@ -151,7 +151,7 @@ export default function DonationCard() {
                 setShowQRPix(v => !v)
                 setShowQRBtc(false)
               }}
-              className="px-4 py-2.5 rounded-xl border border-[rgba(56,189,248,0.15)] text-[#A7B4C2] text-xs font-medium hover:text-[#F8FAFC] hover:border-[rgba(56,189,248,0.3)] transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-tinta/15 text-suave text-xs font-medium hover:text-tinta hover:border-tinta/30 transition-colors cursor-pointer"
             >
               {showQRPix ? 'Ocultar QR' : 'Ver QR'}
             </button>
@@ -159,25 +159,25 @@ export default function DonationCard() {
         </div>
 
         {/* Bitcoin Box */}
-        <div className="bg-[#0F1B24] p-4 rounded-2xl border border-[rgba(56,189,248,0.08)] flex flex-col gap-2.5">
-          <span className="text-[#A7B4C2] text-[10px] font-bold uppercase tracking-wider">Carteira Bitcoin</span>
-          <div className="bg-[#162230] rounded-xl px-3.5 py-2.5 text-[#F8FAFC] text-xs font-mono overflow-hidden text-ellipsis whitespace-nowrap border border-[rgba(56,189,248,0.05)]">
+        <div className="bg-cartao p-4 rounded-2xl border border-tinta/8 flex flex-col gap-2.5">
+          <span className="text-suave text-xs font-bold">Carteira Bitcoin</span>
+          <div className="bg-fraco rounded-xl px-3.5 py-2.5 text-tinta text-xs font-mono overflow-hidden text-ellipsis whitespace-nowrap border border-tinta/5">
             {donationConfig.bitcoinAddress}
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={handleCopyBtc}
-              className="flex-1 py-2.5 rounded-xl bg-gradient-to-br from-[#38BDF8]/10 to-[#34D399]/10 border border-[rgba(52,211,153,0.15)] text-[#F8FAFC] text-xs font-semibold hover:border-[rgba(52,211,153,0.3)] transition-colors active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl bg-fraco border border-verde/15 text-tinta text-xs font-semibold hover:border-verde/30 transition-colors active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
             >
               {copiedBtc ? (
                 <>
-                  <Check size={14} className="text-[#34D399]" />
-                  <span className="text-[#34D399]">Copiado!</span>
+                  <Check size={14} className="text-verde" />
+                  <span className="text-verde">Copiado!</span>
                 </>
               ) : (
                 <>
-                  <Copy size={14} className="text-[#38BDF8]" />
+                  <Copy size={14} className="text-azul" />
                   <span>Copiar Código</span>
                 </>
               )}
@@ -188,7 +188,7 @@ export default function DonationCard() {
                 setShowQRBtc(v => !v)
                 setShowQRPix(false)
               }}
-              className="px-4 py-2.5 rounded-xl border border-[rgba(56,189,248,0.15)] text-[#A7B4C2] text-xs font-medium hover:text-[#F8FAFC] hover:border-[rgba(56,189,248,0.3)] transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-tinta/15 text-suave text-xs font-medium hover:text-tinta hover:border-tinta/30 transition-colors cursor-pointer"
             >
               {showQRBtc ? 'Ocultar QR' : 'Ver QR'}
             </button>
@@ -198,7 +198,7 @@ export default function DonationCard() {
       </div>
 
       {/* Divider */}
-      <div className="h-[1px] bg-[rgba(56,189,248,0.1)] my-1" />
+      <div className="h-[1px] bg-tinta/10 my-1" />
 
       {/* External links */}
       <div className="flex flex-col gap-2">
@@ -208,9 +208,9 @@ export default function DonationCard() {
             target="_blank"
             rel="noopener noreferrer"
             id="link-github-sponsors"
-            className="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-[#162230] border border-[rgba(56,189,248,0.15)] text-[#A7B4C2] text-sm transition-colors hover:text-[#F8FAFC]"
+            className="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-fraco border border-tinta/15 text-suave text-sm transition-colors hover:text-tinta"
           >
-            <Github size={16} className="text-[#38BDF8]" />
+            <Github size={16} className="text-azul" />
             GitHub Sponsors
             <ExternalLink size={12} className="ml-auto opacity-50" />
           </a>
@@ -220,9 +220,9 @@ export default function DonationCard() {
           target="_blank"
           rel="noopener noreferrer"
           id="link-github-profile"
-          className="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-[#162230] border border-[rgba(56,189,248,0.15)] text-[#A7B4C2] text-sm transition-colors hover:text-[#F8FAFC]"
+          className="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-fraco border border-tinta/15 text-suave text-sm transition-colors hover:text-tinta"
         >
-          <Github size={16} className="text-[#A7B4C2]" />
+          <Github size={16} className="text-suave" />
           GitHub (jamesismos)
           <ExternalLink size={12} className="ml-auto opacity-50" />
         </a>

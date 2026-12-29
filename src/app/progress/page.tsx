@@ -88,29 +88,29 @@ export default function ProgressPage() {
   const maxBar = Math.max(...last14Days.map(d => d.resisted + d.relapsed), 1)
 
   return (
-    <div className="min-h-dvh bg-[#07111A] flex flex-col pb-safe mb-nav-curta">
+    <div className="min-h-dvh bg-fundo flex flex-col pb-safe mb-nav-curta">
       <div className="max-w-md mx-auto w-full px-4 pt-4 flex flex-col gap-3">
 
         {/* Header */}
         <div className="flex items-center gap-2 animate-float-up">
-          <BarChart2 size={20} className="text-[#38BDF8]" />
-          <h1 className="text-xl font-bold text-[#F8FAFC]">Progresso</h1>
+          <BarChart2 size={20} className="text-azul" />
+          <h1 className="text-xl font-bold text-tinta">Progresso</h1>
         </div>
 
         {/* Sequência */}
-        <div className="glass-card p-4 flex justify-between items-center border-[rgba(56,189,248,0.25)] animate-float-up" style={{ animationDelay: '0.05s' }}>
+        <div className="glass-card p-4 flex justify-between items-center border-tinta/25 animate-float-up" style={{ animationDelay: '0.05s' }}>
           <div>
-            <p className="text-[#A7B4C2] text-xs font-medium uppercase tracking-wide">Sequência atual</p>
-            <p className="text-4xl font-black gradient-text">{stats.currentStreak}</p>
-            <p className="text-[#A7B4C2] text-xs">dias consecutivos</p>
+            <p className="text-suave text-xs font-medium">Sequência atual</p>
+            <p className="text-4xl font-bold">{stats.currentStreak}</p>
+            <p className="text-suave text-xs">dias consecutivos</p>
           </div>
-          <div className="w-px h-12 bg-[rgba(56,189,248,0.15)]" />
+          <div className="w-px h-12 bg-tinta/15" />
           <div className="text-right">
-            <p className="text-[#A7B4C2] text-xs font-medium uppercase tracking-wide flex items-center justify-end gap-1">
-              <Trophy size={12} className="text-[#FBBF24]" /> Melhor
+            <p className="text-suave text-xs font-medium flex items-center justify-end gap-1">
+              <Trophy size={12} className="text-ambar" /> Melhor
             </p>
-            <p className="text-3xl font-black text-[#FBBF24]">{stats.bestStreak}</p>
-            <p className="text-[#A7B4C2] text-xs">dias</p>
+            <p className="text-3xl font-bold text-ambar">{stats.bestStreak}</p>
+            <p className="text-suave text-xs">dias</p>
           </div>
         </div>
 
@@ -143,7 +143,7 @@ export default function ProgressPage() {
         {/* Gráfico últimos 14 dias */}
         {last14Days.some(d => d.resisted + d.relapsed > 0) && (
           <div className="glass-card p-4 animate-float-up" style={{ animationDelay: '0.15s' }}>
-            <p className="text-[#A7B4C2] text-xs font-medium uppercase tracking-wide mb-4">Últimos 14 dias</p>
+            <p className="text-suave text-xs font-medium mb-4">Últimos 14 dias</p>
             <div className="flex items-end gap-1 h-20">
               {last14Days.map((d, i) => {
                 const total = d.resisted + d.relapsed
@@ -153,10 +153,10 @@ export default function ProgressPage() {
                     <div
                       className={`w-full rounded-t-sm animate-chart-bar ${
                         d.relapsed > 0
-                          ? 'bg-[#FB7185]/60'
+                          ? 'bg-rosa/60'
                           : total > 0
-                          ? 'bg-gradient-to-t from-[#38BDF8] to-[#34D399]'
-                          : 'bg-[#162230]'
+                          ? 'bg-folha'
+                          : 'bg-fraco'
                       }`}
                       style={{ height: `${h}px`, animationDelay: `${i * 25}ms` }}
                     />
@@ -165,17 +165,17 @@ export default function ProgressPage() {
               })}
             </div>
             <div className="flex items-center justify-between mt-2">
-              <p className="text-[#64748B] text-[10px]">{last14Days[0]?.label}</p>
-              <p className="text-[#64748B] text-[10px]">{last14Days[13]?.label}</p>
+              <p className="text-tenue text-xs">{last14Days[0]?.label}</p>
+              <p className="text-tenue text-xs">{last14Days[13]?.label}</p>
             </div>
             <div className="flex items-center gap-4 mt-2">
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-gradient-to-r from-[#38BDF8] to-[#34D399]" />
-                <span className="text-[#A7B4C2] text-xs">Resistiu</span>
+                <div className="w-2 h-2 rounded-full bg-folha" />
+                <span className="text-suave text-xs">Resistiu</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-[#FB7185]/60" />
-                <span className="text-[#A7B4C2] text-xs">Fumou</span>
+                <div className="w-2 h-2 rounded-full bg-rosa/60" />
+                <span className="text-suave text-xs">Fumou</span>
               </div>
             </div>
           </div>
@@ -185,8 +185,8 @@ export default function ProgressPage() {
         {topTriggers.length > 0 && (
           <div className="glass-card p-4 animate-float-up" style={{ animationDelay: '0.2s' }}>
             <div className="flex items-center gap-2 mb-4">
-              <Target size={16} className="text-[#FBBF24]" />
-              <p className="text-[#A7B4C2] text-xs font-medium uppercase tracking-wide">Gatilhos mais frequentes</p>
+              <Target size={16} className="text-ambar" />
+              <p className="text-suave text-xs font-medium">Gatilhos mais frequentes</p>
             </div>
             <div className="flex flex-col gap-2.5">
               {topTriggers.map((t, i) => (
@@ -194,12 +194,12 @@ export default function ProgressPage() {
                   <span className="text-lg">{t.emoji}</span>
                   <div className="flex-1">
                     <div className="flex justify-between mb-1">
-                      <p className="text-[#F8FAFC] text-sm">{t.label}</p>
-                      <p className="text-[#A7B4C2] text-xs">{t.count}x</p>
+                      <p className="text-tinta text-sm">{t.label}</p>
+                      <p className="text-suave text-xs">{t.count}x</p>
                     </div>
-                    <div className="h-1.5 bg-[#162230] rounded-full overflow-hidden">
+                    <div className="h-1.5 bg-fraco rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#38BDF8] to-[#34D399] rounded-full animate-trigger-fill"
+                        className="h-full bg-folha rounded-full animate-trigger-fill"
                         style={{ width: `${(t.count / topTriggers[0].count) * 100}%`, animationDelay: `${i * 70}ms` }}
                       />
                     </div>
@@ -211,11 +211,11 @@ export default function ProgressPage() {
         )}
 
         {/* Saúde — linguagem conservadora, como especificado */}
-        <div className="glass-card p-4 border-[rgba(52,211,153,0.15)] animate-float-up" style={{ animationDelay: '0.25s' }}>
-          <p className="text-[#A7B4C2] text-xs font-medium uppercase tracking-wide mb-2">
+        <div className="glass-card p-4 border-verde/15 animate-float-up" style={{ animationDelay: '0.25s' }}>
+          <p className="text-suave text-xs font-medium mb-2">
             Melhorias comuns após parar de fumar
           </p>
-          <p className="text-[#64748B] text-xs leading-relaxed">
+          <p className="text-tenue text-xs leading-relaxed">
             Resultados variam de pessoa para pessoa. Consulte um profissional de saúde para acompanhamento individualizado.
           </p>
         </div>
