@@ -32,6 +32,11 @@ const CSS = `
 .ca-form input::placeholder{color:#66716c}
 .ca-codigo{display:block;margin:12px 0 0;padding:14px 10px;border:2px solid var(--ca-cor);border-radius:6px;font:600 clamp(.9rem,3.9vw,1.12rem)/1.5 ui-monospace,Consolas,monospace;text-align:center;overflow-wrap:anywhere;user-select:all}
 .ca-guarde{padding:10px 12px;border-radius:6px;background:#fff1cf;color:#4a3100}
+.ca-novo .ca-codigo{padding:22px 10px;border:0;background:var(--ca-cor);color:#fff;font-weight:700;font-size:clamp(1.05rem,5vw,1.6rem);letter-spacing:.02em}
+.ca-novo .ca-guarde{padding:14px 16px;border:2px solid #d9922b}
+.ca-novo .ca-guarde>b{display:block;margin-bottom:4px;font-size:1.15rem;line-height:1.3}
+.ca-novo .ca-check{padding:8px 14px;border:2px solid #d9922b;border-radius:6px;margin-top:14px;font-weight:600}
+.ca-novo [data-ca="copiar"],.ca-novo [data-ca="baixar"],.ca-novo [data-ca="enviar"]{flex:1 1 150px;min-height:50px}
 .ca-check{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:6px;cursor:pointer}
 .ca-check input{flex:none;width:22px;height:22px}
 .ca-aviso{margin:14px 0 0!important;padding:10px 12px;border-radius:6px;background:#e8f1ed}
@@ -67,7 +72,7 @@ const HTML = (a) => `
   <div><input type="text" id="ca-digitado" data-ca="digitado" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"><button class="ca-botao">Entrar com o código</button></div></form>
 </div>
 <div data-ca="ligada" hidden>
-  <p class="ca-guarde" data-ca="guarde"><b>Guarde agora. Código perdido não tem recuperação.</b> Sem ele, ninguém abre seus dados em outro aparelho, nem quem fez o app. Deixe em dois lugares, como um papel e uma mensagem para você mesmo.</p>
+  <p class="ca-guarde" data-ca="guarde"><b>Salve este código agora. Perdeu, não tem recuperação.</b> Sem ele, ninguém abre seus dados em outro aparelho, nem quem fez o app. Deixe em dois lugares, como um papel e uma mensagem para você mesmo.</p>
   <output class="ca-codigo" data-ca="codigo" aria-label="Código de acesso"></output>
   <div class="ca-botoes"><button type="button" class="ca-botao" data-ca="mostrar"></button><button type="button" class="ca-botao" data-ca="copiar">Copiar</button><button type="button" class="ca-botao" data-ca="baixar">Baixar em arquivo</button><button type="button" class="ca-botao" data-ca="enviar" hidden>Enviar para mim</button></div>
   <label class="ca-check" data-ca="confirma"><input type="checkbox" data-ca="guardei"> Guardei o código e sei que não dá para recuperar</label>
@@ -174,12 +179,12 @@ export function iniciarCodigo(app) {
     $("codigo").textContent = ver ? codigo : codigo.replace(/[^-]/g, "•");
     $("mostrar").textContent = ver ? "Esconder código" : "Mostrar código"; $("mostrar").hidden = novo;
     $("guarde").hidden = $("confirma").hidden = !novo;
-    janela.classList.toggle("ca-entrada", entrando);
-    $("titulo").textContent = novo ? "Este é o seu código" : entrando ? "Entre sem senha" : "Salvar na nuvem";
+    janela.classList.toggle("ca-entrada", entrando); janela.classList.toggle("ca-novo", novo);
+    $("titulo").textContent = novo ? "Salve o seu código" : entrando ? "Entre sem senha" : "Salvar na nuvem";
     $("pular").hidden = !entrando || !!nuvem;
     $("fechar").textContent = !entrando ? "Fechar" : nuvem ? "Entrar no app" : "Continuar sem código";
-    $("fechar").classList.toggle("ca-forte", entrando && !!nuvem);
-    $("fechar").disabled = entrando && (ocupada && !nuvem || novo && !$("guardei").checked);
+    $("fechar").classList.toggle("ca-forte", (entrando || novo) && !!nuvem);
+    $("fechar").disabled = novo && !$("guardei").checked || entrando && ocupada && !nuvem;
     if (entrando && nuvem) $("sair").hidden = $("apagar").hidden = true;
     const info = $("info");
     info.textContent = erro || (ocupada && !em ? "Enviando…" : nuvem && em ? `Tudo salvo na nuvem. Última atualização às ${new Date(em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.` : "");

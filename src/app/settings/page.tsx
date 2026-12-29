@@ -49,8 +49,10 @@ export default function SettingsPage() {
       setLastSmoked(formatDateTimeLocal(new Date(data.profile.lastSmoked)))
       setReason(data.profile.quitReason)
       setSelectedTriggers(data.profile.triggers || [])
+    } else {
+      router.replace('/onboarding')
     }
-  }, [])
+  }, [router])
 
   function startEditing() {
     if (profile) populateForm(profile)

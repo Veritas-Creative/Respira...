@@ -15,6 +15,7 @@ export default function Credit({ className = '' }: { className?: string }) {
       </a>
       <a href={APPS_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
         Mais apps
+        <svg className="james" viewBox="0 0 262 100" width="47" height="18" role="img" aria-label="james"><circle cx="24" cy="12" r="11" fill="#f0562b"/><path d="M24 32v42a16 16 0 0 1-20 15M66 36a18 18 0 1 0 0 36 18 18 0 1 0 0-36M84 32v44M104 76V32M104 52a13 13 0 0 1 26 0v24M130 52a13 13 0 0 1 26 0v24M173 55h36a18 18 0 1 0-5 12M252 41q-7-6-15-5c-14 2-13 14 1 17s14 16-1 17q-9 1-16-6" fill="none" stroke="currentColor" strokeWidth="15"/></svg>
       </a>
     </p>
   )
