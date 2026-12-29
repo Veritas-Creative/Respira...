@@ -17,7 +17,8 @@ import type { UserProfile, RelapseLog, CravingLog } from '@/types'
 import Pulmoes from '@/components/Pulmoes'
 import SOSButton from '@/components/SOSButton'
 import BottomNav from '@/components/BottomNav'
-import RelapseModal from '@/components/RelapseModal'
+import RelapseModal, { type RelapseFormData } from '@/components/RelapseModal'
+import { formatHourBand, unifiedHistory, upcomingPattern, type Frequency } from '@/lib/history'
 import { BookOpen, RotateCcw } from 'lucide-react'
 import { savingsMilestones } from '@/data/milestones'
 import Link from 'next/link'
@@ -31,6 +32,8 @@ export default function HomePage() {
   const [bestStreak, setBestStreak] = useState(0)
   const [cravingLogs, setCravingLogs] = useState<CravingLog[]>([])
   const [showRelapseModal, setShowRelapseModal] = useState(false)
+  const [pattern, setPattern] = useState<Frequency>()
+  const [relapseSaved, setRelapseSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [greeting, setGreeting] = useState('')
 
@@ -44,7 +47,9 @@ export default function HomePage() {
     setMoneySaved(calculateMoneySaved(p, secs))
     setCigarettesAvoided(calculateCigarettesAvoided(p, secs))
     setBestStreak(getBestStreakDays())
-    setCravingLogs(data.cravingLogs)
+    const history = unifiedHistory(data)
+    setCravingLogs(history)
+    setPattern(upcomingPattern(history))
   }, [])
 
   useEffect(() => {
@@ -67,13 +72,13 @@ export default function HomePage() {
     else setGreeting('Boa noite')
   }, [])
 
-  function handleRelapse(formData: {
-    whatHappened: string
-    mood: string
-    where: string
-    wasAutomatic: boolean
-    whatCouldHelp: string
-  }): boolean {
+  useEffect(() => {
+    if (!relapseSaved) return
+    const timer = window.setTimeout(() => setRelapseSaved(false), 8000)
+    return () => window.clearTimeout(timer)
+  }, [relapseSaved])
+
+  function handleRelapse(formData: RelapseFormData): boolean {
     if (!profile) return false
     setSaveError(null)
     const nowIso = new Date().toISOString()
@@ -86,23 +91,26 @@ export default function HomePage() {
       timestamp: nowIso,
       previousStreakDays: currentDays,
       previousStreakHours: currentHours,
-      ...formData,
+      whatHappened: formData.whatHappened,
+      mood: formData.mood,
+      where: formData.where,
+      wasAutomatic: formData.wasAutomatic ?? false,
+      automaticUnreported: formData.wasAutomatic === undefined,
+      whatCouldHelp: formData.whatCouldHelp,
     }
-
-    let mappedTrigger = 'outro'
-    if (formData.where === 'trabalho') mappedTrigger = 'trabalho'
-    else if (formData.where === 'social') mappedTrigger = 'social'
-    else if (formData.where === 'bar') mappedTrigger = 'alcool'
-    else if (formData.where === 'carro') mappedTrigger = 'dirigindo'
 
     const diaryEntry: CravingLog = {
       id: 'craving-relapse-' + Date.now(),
       timestamp: nowIso,
-      trigger: mappedTrigger,
-      intensity: 5,
+      trigger: formData.trigger,
+      intensity: formData.intensity ?? 3,
+      intensityUnreported: formData.intensity === undefined,
       resisted: false,
-      mood: formData.mood,
-      notes: formData.whatHappened + (formData.whatCouldHelp ? '\n\nO que pode ajudar na próxima vez: ' + formData.whatCouldHelp : ''),
+      mood: formData.mood || undefined,
+      where: formData.where || undefined,
+      notes: formData.whatHappened || undefined,
+      strategy: formData.strategy,
+      strategyFeedback: formData.strategy ? formData.strategyFeedback : undefined,
     }
 
     if (!recordRelapse(log, diaryEntry)) {
@@ -111,6 +119,7 @@ export default function HomePage() {
     }
 
     setShowRelapseModal(false)
+    setRelapseSaved(true)
     refreshStats()
     return true
   }
@@ -122,9 +131,9 @@ export default function HomePage() {
   const next = nextSavingsMilestone(moneySaved, savingsMilestones)
 
   return (
-    <div className="bg-fundo min-h-dvh pb-safe">
+    <div className={`bg-fundo min-h-dvh pb-safe ${pattern || relapseSaved ? 'home-com-aviso' : ''}`}>
       {/* Tela inicial cabe inteira no celular: nada importante abaixo da barra */}
-      <div className="tela-inicio max-w-md mx-auto w-full px-4 pt-3 flex flex-col gap-[clamp(0.5rem,1.6dvh,1rem)]">
+      <div className={`tela-inicio ${pattern || relapseSaved ? 'tela-inicio-com-aviso' : ''} max-w-md mx-auto w-full px-4 pt-3 flex flex-col gap-[clamp(0.5rem,1.6dvh,1rem)]`}>
 
         <div className="flex items-center justify-between gap-3 text-base font-semibold">
           <h1 className="truncate">{greeting}{profile.name ? `, ${profile.name}` : ''}</h1>
@@ -172,14 +181,20 @@ export default function HomePage() {
           </div>
         )}
 
+        {relapseSaved && <p role="status" className="text-sm text-verde">Registro salvo. Seu histórico foi preservado. <Link className="underline" href="/triggers">Ver diário</Link></p>}
+        {pattern && !relapseSaved && (
+          <Link href="/triggers" className="rounded-xl border border-ambar/30 bg-ambar/10 p-2 text-xs text-tinta">
+            <b>Seu horário de atenção: {formatHourBand(pattern.id)}.</b> Você registrou vontades em {pattern.days} dias nessa faixa. Veja seus padrões.
+          </Link>
+        )}
         <SOSButton />
 
         {/* ── AÇÕES RÁPIDAS ── */}
         <div className="grid grid-cols-2 gap-2">
-          <button id="btn-report-relapse" onClick={() => { setSaveError(null); setShowRelapseModal(true) }} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-fraco px-3 text-base font-bold active:bg-vazio">
+          <button id="btn-report-relapse" onClick={() => { setSaveError(null); setRelapseSaved(false); setShowRelapseModal(true) }} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-fraco px-3 text-base font-bold active:bg-vazio">
             <RotateCcw size={16} aria-hidden="true" /> Fumei agora
           </button>
-          <Link href="/triggers" id="btn-log-trigger" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-fraco px-3 text-base font-bold whitespace-nowrap active:bg-vazio">
+          <Link href="/triggers?novo=1" id="btn-log-trigger" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-fraco px-3 text-base font-bold whitespace-nowrap active:bg-vazio">
             <BookOpen size={16} aria-hidden="true" /> Registrar gatilho
           </Link>
         </div>
@@ -189,10 +204,10 @@ export default function HomePage() {
       {showRelapseModal && profile && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
           <div className="bg-cartao rounded-3xl w-full max-w-md p-6 border border-tinta/15 max-h-[85vh] overflow-y-auto">
-            {saveError && <p role="alert" className="mb-4 rounded-xl border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{saveError}</p>}
             <RelapseModal
               currentStreakDays={smokeFreeTime.days}
               currentStreakHours={smokeFreeTime.hours}
+              saveError={saveError}
               onConfirm={handleRelapse}
               onCancel={() => setShowRelapseModal(false)}
             />

@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
-import { checkDailyReminder } from '@/lib/notifications'
+import { checkDailyReminder, checkPatternReminder } from '@/lib/notifications'
 
 export default function NotificationScheduler() {
   useEffect(() => {
     const check = () => {
       void checkDailyReminder()
+      void checkPatternReminder()
     }
 
     const intervalId = window.setInterval(check, 30_000)

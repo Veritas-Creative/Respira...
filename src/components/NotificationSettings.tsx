@@ -12,6 +12,7 @@ export default function NotificationSettings() {
   const [initialized, setInitialized] = useState(false)
   const [permission, setPermission] = useState<PermissionState>('default')
   const [enabled, setEnabled] = useState(false)
+  const [patternEnabled, setPatternEnabled] = useState(false)
   const [reminderTime, setReminderTime] = useState('20:00')
   const [message, setMessage] = useState('')
   const [messageIsError, setMessageIsError] = useState(false)
@@ -24,6 +25,7 @@ export default function NotificationSettings() {
 
     const settings = loadAppData().settings
     setEnabled(Boolean(settings.notificationsEnabled))
+    setPatternEnabled(Boolean(settings.patternAlertsEnabled))
     setReminderTime(settings.reminderTime || '20:00')
   }, [])
 
@@ -75,6 +77,27 @@ export default function NotificationSettings() {
     setEnabled(true)
     setMessage('Lembrete diário ativado neste navegador.')
     setMessageIsError(false)
+  }
+
+  async function togglePatternAlerts() {
+    setMessage('')
+    setMessageIsError(false)
+    try {
+      if (!patternEnabled) {
+        if (!supported) throw new Error('Este navegador não permite notificações.')
+        const next = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
+        setPermission(next)
+        if (next !== 'granted') throw new Error('Nenhum alerta será enviado sem sua permissão.')
+      }
+      if (!saveSettings({ patternAlertsEnabled: !patternEnabled })) {
+        throw new Error(getStorageError() || 'Não foi possível salvar essa preferência.')
+      }
+      setPatternEnabled(!patternEnabled)
+      setMessage(patternEnabled ? 'Alertas de padrões pausados.' : 'Alertas de padrões ativados neste navegador.')
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Não foi possível alterar os alertas.')
+      setMessageIsError(true)
+    }
   }
 
   function changeReminderTime(value: string) {
@@ -172,6 +195,14 @@ export default function NotificationSettings() {
         )}
       </div>
 
+      <div className="border-t border-tinta/15 pt-4">
+        <h3 className="font-semibold text-tinta">Alertas de padrões</h3>
+        <p className="text-suave text-sm mt-1">Receba um aviso discreto antes de um horário que aparece repetidamente no seu diário. No máximo um por dia, sem detalhes pessoais na notificação.</p>
+        <button type="button" onClick={togglePatternAlerts} disabled={!initialized || (!supported && !patternEnabled)}
+          className="mt-3 w-full rounded-xl border border-tinta/25 px-4 py-3 text-sm font-medium disabled:opacity-40">
+          {patternEnabled ? 'Pausar alertas de padrões' : 'Ativar alertas de padrões'}
+        </button>
+      </div>
       <div className="flex items-start gap-2 text-xs leading-5 text-tenue">
         <ShieldCheck size={15} className="mt-0.5 shrink-0 text-verde" aria-hidden="true" />
         <p>

@@ -1,3 +1,4 @@
+import { upcomingPattern, unifiedHistory } from '@/lib/history'
 import { loadAppData, saveSettings } from '@/lib/storage'
 
 const DEFAULT_REMINDER_TIME = '20:00'
@@ -15,6 +16,7 @@ export async function showLocalNotification(
   title: string,
   body: string,
   url = '/home',
+  tag = 'respira-reminder',
 ): Promise<boolean> {
   if (typeof window === 'undefined' || !('Notification' in window)) return false
   if (Notification.permission !== 'granted') return false
@@ -23,7 +25,7 @@ export async function showLocalNotification(
     body,
     icon: '/icons/pulmao-192.png',
     badge: '/icons/pulmao-192.png',
-    tag: 'respira-reminder',
+    tag,
     data: { url },
   }
 
@@ -88,5 +90,30 @@ export async function checkDailyReminder(): Promise<void> {
     }
   } finally {
     reminderInFlight = false
+  }
+}
+
+let patternInFlight = false
+let lastPatternShownDate: string | null = null
+
+/** No health details appear in the OS notification, even when the user enables it. */
+export async function checkPatternReminder(): Promise<void> {
+  if (typeof window === 'undefined' || !('Notification' in window)) return
+  if (document.visibilityState !== 'hidden' || Notification.permission !== 'granted' || patternInFlight) return
+  const data = loadAppData()
+  if (!data.profile || !data.settings.patternAlertsEnabled) return
+  const now = new Date()
+  const today = localDateKey(now)
+  if (data.settings.lastPatternAlertDate === today || lastPatternShownDate === today) return
+  if (!upcomingPattern(unifiedHistory(data), now, true)) return
+  patternInFlight = true
+  try {
+    const shown = await showLocalNotification('Respira', 'Que tal reservar um momento para você?', '/triggers', 'respira-pattern')
+    if (shown) {
+      lastPatternShownDate = today
+      saveSettings({ lastPatternAlertDate: today })
+    }
+  } finally {
+    patternInFlight = false
   }
 }

@@ -8,6 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added (2026-12-29, diário que aprende com a pessoa)
+- Histórico único, filtrável e paginado, com vontades e recaídas sem duplicar os dois registros do mesmo evento.
+- Padrões locais dos últimos 30 dias, apresentados quando a situação se repete em no mínimo três dias distintos; ações tentadas e feedback explícito no diário e no SOS.
+- Aviso de horário recorrente no Início e alertas de padrões opcionais, no máximo um por dia, sem informações do diário na notificação.
+
+### Fixed (2026-12-29)
+- Registrar e recomeçar funciona mesmo sem preencher detalhes opcionais. O contador só reinicia depois de salvar; erros aparecem junto ao botão.
+- O atalho Registrar gatilho abre diretamente o formulário. Sair do SOS sem registrar não aumenta o total de vontades resistidas.
+- Intensidade, contexto e ações não informados não geram novos dados fictícios de análise. Dados anteriores permanecem preservados; registros novos incluem campos opcionais compatíveis com o esquema existente.
+
+
 ### Added (2026-12-29, Salvar na nuvem)
 - "Salvar na nuvem" em Config e "Já tenho um código" na entrada: os registros abrem em qualquer aparelho, sem cadastro, cifrados com o código da pessoa.
 

@@ -139,3 +139,21 @@ describe('persistência local', () => {
     expect(saved.profile?.lastSmoked).toBe(timestamp)
   })
 })
+
+it('preserva campos opcionais de contexto e ações sem mudar o esquema antigo', () => {
+  expect(saveAppData(createData(createProfile()))).toBe(true)
+  const timestamp = new Date().toISOString()
+  const log: CravingLog = {
+    id: 'contexto-teste', timestamp, trigger: '', intensity: 3, intensityUnreported: true,
+    resisted: false, where: 'casa', strategy: 'andar', strategyFeedback: 'sim',
+  }
+  expect(addCravingLog(log)).toBe(true)
+  expect(loadAppData().cravingLogs[0]).toEqual(log)
+  expect(loadAppData().relapseLogs[0]).toMatchObject({ where: 'casa', automaticUnreported: true })
+  expect(saveSettingsForTest()).toBe(true)
+  expect(loadAppData().settings.patternAlertsEnabled).toBe(true)
+  function saveSettingsForTest() {
+    const data = loadAppData()
+    return saveAppData({ ...data, settings: { ...data.settings, patternAlertsEnabled: true, lastPatternAlertDate: '2026-12-29' } })
+  }
+})

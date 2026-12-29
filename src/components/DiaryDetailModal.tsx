@@ -1,12 +1,12 @@
 'use client'
 
-import type { CravingLog } from '@/types'
-import { defaultTriggers, moodOptions } from '@/data/triggers'
+import type { HistoryEntry } from '@/lib/history'
+import { defaultTriggers, moodOptions, whereOptions, strategyOptions } from '@/data/triggers'
 import { CigaretteOff, Cigarette, X, Clock, Flame, MessageCircle } from 'lucide-react'
 import clsx from 'clsx'
 
 interface Props {
-  log: CravingLog
+  log: HistoryEntry
   onClose: () => void
 }
 
@@ -40,7 +40,7 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
           <div className="flex items-center gap-3">
             <span className="text-4xl">{trigger?.emoji ?? '💭'}</span>
             <div>
-              <h2 className="text-tinta font-bold text-lg">{trigger?.label ?? log.trigger}</h2>
+              <h2 className="text-tinta font-bold text-lg">{trigger?.label ?? (log.trigger || 'Gatilho não informado')}</h2>
               <div className="flex items-center gap-1.5 mt-0.5">
                 {log.resisted ? (
                   <span className="flex items-center gap-1 text-verde text-xs font-medium">
@@ -74,7 +74,7 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
           </div>
 
           {/* Intensity */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-fundo">
+          {!log.intensityUnreported && <div className="flex items-center gap-3 p-3 rounded-xl bg-fundo">
             <Flame size={16} className="text-ambar shrink-0" />
             <div className="flex-1">
               <p className="text-suave text-xs mb-1.5">Intensidade</p>
@@ -93,7 +93,7 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
                 {log.intensity <= 2 ? 'Leve' : log.intensity <= 3 ? 'Moderada' : 'Forte'}
               </p>
             </div>
-          </div>
+          </div>}
 
           {/* Mood */}
           {mood && (
@@ -106,6 +106,21 @@ export default function DiaryDetailModal({ log, onClose }: Props) {
             </div>
           )}
 
+          {log.where && <div className="p-3 rounded-xl bg-fundo text-sm">
+            <p className="text-suave text-xs">Onde aconteceu</p>
+            <p>{whereOptions.find(w => w.id === log.where)?.label ?? log.where}</p>
+          </div>}
+          {log.strategy && <div className="p-3 rounded-xl bg-fundo text-sm">
+            <p className="text-suave text-xs">Ação tentada</p>
+            <p>{strategyOptions.find(s => s.id === log.strategy)?.label ?? log.strategy}</p>
+            <p className="text-suave text-xs">{log.strategyFeedback === 'sim' ? 'Ajudou' : log.strategyFeedback === 'nao' ? 'Não ajudou' : log.strategyFeedback === 'nao-sei' ? 'Ainda não sei' : 'Sem avaliação'}</p>
+          </div>}
+          {log.relapse && <div className="p-3 rounded-xl bg-fundo text-sm flex flex-col gap-2">
+            <p className="text-suave text-xs">Tempo anterior sem fumar</p>
+            <p>{log.relapse.previousStreakDays}d {log.relapse.previousStreakHours}h</p>
+            {!log.relapse.automaticUnreported && <p className="text-suave text-xs">{log.relapse.wasAutomatic ? 'Aconteceu no automático' : 'Foi planejado'}</p>}
+            {log.relapse.whatCouldHelp && <div><p className="text-suave text-xs">Plano para a próxima vez</p><p className="whitespace-pre-wrap break-words">{log.relapse.whatCouldHelp}</p></div>}
+          </div>}
           {/* Duration */}
           {log.durationMinutes != null && log.durationMinutes > 0 && (
             <div className="flex items-center gap-3 p-3 rounded-xl bg-fundo">

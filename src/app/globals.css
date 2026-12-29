@@ -162,3 +162,6 @@ body {
     will-change: auto;
   }
 }
+
+.tela-inicio-com-aviso { min-height: 560px; }
+@media (max-height: 660px) { .home-com-aviso { padding-bottom: 104px; } }

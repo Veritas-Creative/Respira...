@@ -33,3 +33,13 @@ describe('Salvar na nuvem: registros', () => {
     for (const [, f] of sql.matchAll(/create function (\S+?)\(/g)) expect(f).toMatch(/^(respira\.|public\.respira_)/)
   })
 })
+
+it('sincroniza os novos dados de contexto e estratégias sem enviar preferências de alertas', () => {
+  const log: CravingLog = { ...vontade('teste', 20), where: 'casa', strategy: 'agua', strategyFeedback: 'sim', intensityUnreported: true }
+  const a = dados({ profile: perfil, cravingLogs: [log], settings: { ...loadAppData().settings, patternAlertsEnabled: true } })
+  const registros = paraRegistros(a)
+  expect(registros['v:teste']).toEqual(log)
+  expect(JSON.stringify(registros)).not.toContain('patternAlertsEnabled')
+  const b = aplicarRegistros(dados({}), registros)
+  expect(b.cravingLogs[0]).toEqual(log)
+})

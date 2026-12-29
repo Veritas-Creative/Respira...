@@ -53,3 +53,22 @@ export const quitReasons: string[] = [
   'Me sentir bem comigo',
   'Outro motivo',
 ]
+
+export const whereOptions: TriggerOption[] = [
+  { id: 'casa', label: 'Em casa', emoji: '🏠' },
+  { id: 'trabalho', label: 'No trabalho', emoji: '💼' },
+  { id: 'social', label: 'Com amigos', emoji: '👥' },
+  { id: 'sozinho', label: 'Sozinho(a)', emoji: '🚶' },
+  { id: 'bar', label: 'Bar / festa', emoji: '🍺' },
+  { id: 'carro', label: 'No carro', emoji: '🚗' },
+  { id: 'outro', label: 'Outro', emoji: '📍' },
+]
+
+export const strategyOptions = [
+  { id: 'respirar', label: 'Respiração' },
+  { id: 'agua', label: 'Beber água' },
+  { id: 'ambiente', label: 'Mudar de ambiente' },
+  { id: 'andar', label: 'Caminhar' },
+  { id: 'apoio', label: 'Conversar com alguém' },
+  { id: 'outra', label: 'Outra ação' },
+] as const

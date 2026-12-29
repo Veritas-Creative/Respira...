@@ -14,6 +14,9 @@ export interface UserProfile {
   name?: string
 }
 
+export type StrategyId = 'respirar' | 'agua' | 'ambiente' | 'andar' | 'apoio' | 'outra'
+export type StrategyFeedback = 'sim' | 'nao' | 'nao-sei'
+
 export interface CravingLog {
   id: string
   timestamp: string // ISO date
@@ -23,6 +26,10 @@ export interface CravingLog {
   notes?: string
   mood?: string
   durationMinutes?: number
+  where?: string
+  strategy?: StrategyId
+  strategyFeedback?: StrategyFeedback
+  intensityUnreported?: boolean
 }
 
 export interface RelapseLog {
@@ -34,6 +41,7 @@ export interface RelapseLog {
   mood: string
   where: string
   wasAutomatic: boolean
+  automaticUnreported?: boolean
   whatCouldHelp: string
 }
 
@@ -51,6 +59,8 @@ export interface AppSettings {
   notificationsEnabled?: boolean
   reminderTime?: string
   lastReminderDate?: string
+  patternAlertsEnabled?: boolean
+  lastPatternAlertDate?: string
   hasCompletedOnboarding: boolean
   lastNotifiedMilestone?: number
 }

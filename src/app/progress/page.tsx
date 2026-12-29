@@ -11,7 +11,9 @@ import {
 } from '@/lib/stats'
 import type { UserProfile, CravingLog } from '@/types'
 import { defaultTriggers } from '@/data/triggers'
+import { unifiedHistory } from '@/lib/history'
 import { localDateKey } from '@/lib/dates'
+import Link from 'next/link'
 import BottomNav from '@/components/BottomNav'
 import StatCard from '@/components/StatCard'
 import { BarChart2, Trophy, TrendingUp, Zap, Target } from 'lucide-react'
@@ -34,6 +36,7 @@ export default function ProgressPage() {
     const data = loadAppData()
     if (!data.profile) return
     const p = data.profile
+    const history = unifiedHistory(data)
     setProfile(p)
 
     const secs = calculateSmokeFreeSeconds(p.lastSmoked)
@@ -47,13 +50,14 @@ export default function ProgressPage() {
       cigarettesAvoided: calculateCigarettesAvoided(p, secs),
       currentStreak: Math.floor(secs / 86400),
       bestStreak: Math.max(best, Math.floor(secs / 86400)),
-      totalCravings: data.cravingLogs.length,
-      totalResisted: data.cravingLogs.filter(l => l.resisted).length,
+      totalCravings: history.length,
+      totalResisted: history.filter(l => l.resisted).length,
     })
 
     // Top triggers
     const triggerCount: Record<string, number> = {}
-    data.cravingLogs.forEach((l: CravingLog) => {
+    history.forEach((l: CravingLog) => {
+      if (!l.trigger || l.trigger === 'outro') return
       triggerCount[l.trigger] = (triggerCount[l.trigger] || 0) + 1
     })
     const sorted = Object.entries(triggerCount)
@@ -71,7 +75,7 @@ export default function ProgressPage() {
       const d = new Date()
       d.setDate(d.getDate() - i)
       const key = localDateKey(d)
-      const dayLogs = data.cravingLogs.filter((l: CravingLog) => localDateKey(new Date(l.timestamp)) === key)
+      const dayLogs = history.filter((l: CravingLog) => localDateKey(new Date(l.timestamp)) === key)
       days14.push({
         label: d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
         resisted: dayLogs.filter((l: CravingLog) => l.resisted).length,
@@ -209,6 +213,8 @@ export default function ProgressPage() {
             </div>
           </div>
         )}
+
+        <Link href="/triggers" className="rounded-xl border border-tinta/20 p-3 text-center text-sm font-semibold">Ver meus padrões e histórico</Link>
 
         {/* Saúde — linguagem conservadora, como especificado */}
         <div className="glass-card p-4 border-verde/15 animate-float-up" style={{ animationDelay: '0.25s' }}>

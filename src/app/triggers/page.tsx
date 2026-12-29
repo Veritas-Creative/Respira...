@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { loadAppData, addCravingLog, getStorageError } from '@/lib/storage'
+import { loadAppData, addCravingLog, getStorageError, AO_SALVAR } from '@/lib/storage'
+import { unifiedHistory, type HistoryEntry } from '@/lib/history'
+import PatternSummary from '@/components/PatternSummary'
 import type { CravingLog } from '@/types'
 import TriggerForm from '@/components/TriggerForm'
 import BottomNav from '@/components/BottomNav'
@@ -11,18 +13,27 @@ import { Plus, BookOpen, CigaretteOff, Cigarette } from 'lucide-react'
 import clsx from 'clsx'
 
 export default function TriggersPage() {
-  const [logs, setLogs] = useState<CravingLog[]>([])
+  const [logs, setLogs] = useState<HistoryEntry[]>([])
   const [showForm, setShowForm] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [selectedLog, setSelectedLog] = useState<CravingLog | null>(null)
+  const [selectedLog, setSelectedLog] = useState<HistoryEntry | null>(null)
+
+  const [filter, setFilter] = useState<'all' | 'resisted' | 'smoked'>('all')
+  const [visibleCount, setVisibleCount] = useState(25)
+  const filtered = logs.filter(log => filter === 'all' || log.resisted === (filter === 'resisted'))
 
   function reload() {
     const data = loadAppData()
-    setLogs(data.cravingLogs.slice(0, 50))
+    setLogs(unifiedHistory(data))
   }
 
-  useEffect(() => { reload() }, [])
+  useEffect(() => {
+    reload()
+    if (new URLSearchParams(window.location.search).get('novo') === '1') setShowForm(true)
+    window.addEventListener(AO_SALVAR, reload)
+    return () => window.removeEventListener(AO_SALVAR, reload)
+  }, [])
 
   function handleSave(log: Omit<CravingLog, 'id' | 'timestamp'>) {
     setSaveError(null)
@@ -36,13 +47,15 @@ export default function TriggersPage() {
       return
     }
     setShowForm(false)
-    setSuccessMessage('Gatilho registrado com sucesso! 💚')
+    setSuccessMessage('Registro salvo no diário.')
+    setFilter('all')
+    setVisibleCount(25)
     window.setTimeout(() => setSuccessMessage(null), 3000)
     reload()
   }
 
   function getTriggerLabel(id: string) {
-    return defaultTriggers.find(t => t.id === id)?.label ?? id
+    return defaultTriggers.find(t => t.id === id)?.label ?? (id || 'Gatilho não informado')
   }
 
   function getTriggerEmoji(id: string) {
@@ -67,7 +80,7 @@ export default function TriggersPage() {
           <div>
             <div className="flex items-center gap-2">
               <BookOpen size={18} className="text-azul" />
-              <h1 className="text-xl font-bold text-tinta">Diário de gatilhos</h1>
+              <h1 className="text-xl font-bold text-tinta">Meu diário</h1>
             </div>
             <p className="text-suave text-sm mt-0.5">
               {logs.length > 0 ? `${logs.length} registros` : 'Nenhum registro ainda'}
@@ -75,6 +88,7 @@ export default function TriggersPage() {
           </div>
           <button
             id="btn-new-trigger"
+            aria-label="Novo registro"
             onClick={() => setShowForm(true)}
             className="w-10 h-10 rounded-xl bg-acao flex items-center justify-center"
           >
@@ -82,11 +96,11 @@ export default function TriggersPage() {
           </button>
         </div>
 
-        {saveError && <p role="alert" className="rounded-xl border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{saveError}</p>}
+
 
         {/* Success message toast */}
         {successMessage && (
-          <div className="bg-verde/10 text-verde border border-verde/20 p-3.5 rounded-xl text-sm font-medium animate-float-up flex items-center justify-center gap-2">
+          <div role="status" className="bg-verde/10 text-verde border border-verde/20 p-3.5 rounded-xl text-sm font-medium animate-float-up flex items-center justify-center gap-2">
             <span>{successMessage}</span>
           </div>
         )}
@@ -95,7 +109,7 @@ export default function TriggersPage() {
         {showForm && (
           <div className="glass-card p-5 animate-slide-in">
             <h2 className="text-tinta font-semibold mb-4">Novo registro</h2>
-            <TriggerForm onSave={handleSave} onCancel={() => setShowForm(false)} />
+            <TriggerForm onSave={handleSave} saveError={saveError} onCancel={() => { setSaveError(null); setShowForm(false) }} />
           </div>
         )}
 
@@ -122,10 +136,22 @@ export default function TriggersPage() {
           </div>
         )}
 
+        {!showForm && <PatternSummary entries={logs} />}
+        {logs.length > 0 && <div className="flex flex-col gap-2">
+          <h2 className="font-semibold text-tinta">Histórico</h2>
+          <div className="flex gap-2" role="group" aria-label="Filtrar histórico">
+            {([{ id: 'all', label: 'Todos' }, { id: 'resisted', label: 'Não fumei' }, { id: 'smoked', label: 'Fumei' }] as const).map(item => (
+              <button key={item.id} type="button" aria-pressed={filter === item.id}
+                onClick={() => { setFilter(item.id); setVisibleCount(25) }}
+                className={clsx('flex-1 rounded-xl border py-2 text-xs font-medium', filter === item.id ? 'bg-acao text-sobre' : 'border-tinta/15 text-suave')}>{item.label}</button>
+            ))}
+          </div>
+          {!filtered.length && <p className="text-suave text-sm">Nenhum registro neste filtro.</p>}
+        </div>}
         {/* Log list */}
         {logs.length > 0 && (
           <div className="flex flex-col gap-3">
-            {logs.map(log => (
+            {filtered.slice(0, visibleCount).map(log => (
               <button
                 key={log.id}
                 onClick={() => setSelectedLog(log)}
@@ -144,15 +170,15 @@ export default function TriggersPage() {
                     </p>
                     <div className="flex items-center gap-1 shrink-0">
                       {log.resisted
-                        ? <CigaretteOff size={14} className="text-verde" />
-                        : <Cigarette size={14} className="text-rosa" />}
+                        ? <span className="text-xs text-verde flex items-center gap-1"><CigaretteOff size={14} aria-hidden="true" /> Não fumei</span>
+                        : <span className="text-xs text-rosa flex items-center gap-1"><Cigarette size={14} aria-hidden="true" /> Fumei</span>}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-suave text-xs">{formatDate(log.timestamp)}</span>
                     {log.mood && <span className="text-xs">{getMoodEmoji(log.mood)}</span>}
                     {/* Intensity dots */}
-                    <div className="flex gap-0.5 ml-auto">
+                    {!log.intensityUnreported && <div className="flex gap-0.5 ml-auto">
                       {[1,2,3,4,5].map(n => (
                         <div
                           key={n}
@@ -162,7 +188,7 @@ export default function TriggersPage() {
                           )}
                         />
                       ))}
-                    </div>
+                    </div>}
                   </div>
                   {log.notes && (
                     <p className="text-suave text-xs mt-1.5 line-clamp-2">{log.notes}</p>
@@ -170,6 +196,7 @@ export default function TriggersPage() {
                 </div>
               </button>
             ))}
+            {visibleCount < filtered.length && <button type="button" onClick={() => setVisibleCount(n => n + 25)} className="rounded-xl border border-tinta/20 py-3 text-sm">Carregar mais registros</button>}
           </div>
         )}
       </div>

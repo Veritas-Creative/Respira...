@@ -1,39 +1,49 @@
 'use client'
 
 import { useState } from 'react'
-import { defaultTriggers, moodOptions } from '@/data/triggers'
-import type { CravingLog } from '@/types'
+import { defaultTriggers, moodOptions, whereOptions, strategyOptions } from '@/data/triggers'
+import type { CravingLog, StrategyFeedback, StrategyId } from '@/types'
 import clsx from 'clsx'
+import StrategyFields from './StrategyFields'
 
 interface TriggerFormProps {
   onSave: (log: Omit<CravingLog, 'id' | 'timestamp'>) => void
   onCancel?: () => void
   resisted?: boolean
+  suggestedStrategy?: StrategyId
+  saveError?: string | null
 }
 
-export default function TriggerForm({ onSave, onCancel, resisted = true }: TriggerFormProps) {
+export default function TriggerForm({ onSave, onCancel, resisted, suggestedStrategy, saveError }: TriggerFormProps) {
   const [trigger, setTrigger] = useState('')
   const [mood, setMood] = useState('')
-  const [intensity, setIntensity] = useState<1 | 2 | 3 | 4 | 5>(3)
+  const [intensity, setIntensity] = useState<1 | 2 | 3 | 4 | 5>()
   const [didResist, setDidResist] = useState(resisted)
   const [notes, setNotes] = useState('')
+  const [where, setWhere] = useState('')
+  const [strategy, setStrategy] = useState<StrategyId>()
+  const [feedback, setFeedback] = useState<StrategyFeedback>()
+  const [formError, setFormError] = useState('')
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    onSave({ trigger: trigger || 'outro', mood: mood || undefined, intensity, resisted: didResist, notes: notes || undefined })
+    if (didResist === undefined) { setFormError('Informe se fumou ou conseguiu passar pela vontade.'); return }
+    setFormError('')
+    onSave({ trigger, mood: mood || undefined, intensity: intensity ?? 3, intensityUnreported: intensity === undefined, resisted: didResist, notes: notes.trim() || undefined, where: where || undefined, strategy, strategyFeedback: strategy ? feedback : undefined })
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       {/* Gatilho */}
       <div>
-        <label className="block text-suave text-sm font-medium mb-2">O que ativou?</label>
+        <label className="block text-suave text-sm font-medium mb-2">O que ativou a vontade? (opcional)</label>
         <div className="grid grid-cols-3 gap-2">
           {defaultTriggers.map(t => (
             <button
               key={t.id}
               type="button"
-              onClick={() => setTrigger(t.id)}
+              aria-pressed={trigger === t.id}
+              onClick={() => setTrigger(trigger === t.id ? '' : t.id)}
               className={clsx(
                 'flex flex-col items-center gap-1 p-2.5 rounded-xl border text-xs transition-all duration-150',
                 trigger === t.id
@@ -50,13 +60,14 @@ export default function TriggerForm({ onSave, onCancel, resisted = true }: Trigg
 
       {/* Humor */}
       <div>
-        <label className="block text-suave text-sm font-medium mb-2">Como você estava?</label>
+        <label className="block text-suave text-sm font-medium mb-2">Como você estava? (opcional)</label>
         <div className="flex flex-wrap gap-2">
           {moodOptions.map(m => (
             <button
               key={m.id}
               type="button"
-              onClick={() => setMood(m.id)}
+              aria-pressed={mood === m.id}
+              onClick={() => setMood(mood === m.id ? '' : m.id)}
               className={clsx(
                 'flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-all duration-150',
                 mood === m.id
@@ -71,17 +82,31 @@ export default function TriggerForm({ onSave, onCancel, resisted = true }: Trigg
         </div>
       </div>
 
+      <fieldset>
+        <legend className="text-suave text-sm font-medium mb-2">Onde você estava? (opcional)</legend>
+        <div className="flex flex-wrap gap-2">
+          {whereOptions.map(option => (
+            <button key={option.id} type="button" aria-pressed={where === option.id}
+              onClick={() => setWhere(where === option.id ? '' : option.id)}
+              className={clsx('px-3 py-2 rounded-full border text-xs', where === option.id ? 'border-azul bg-tinta/10 text-azul' : 'border-tinta/15 text-suave')}>
+              {option.emoji} {option.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       {/* Intensidade */}
       <div>
         <label className="block text-suave text-sm font-medium mb-2">
-          Intensidade da vontade: <span className="text-azul font-bold">{intensity}/5</span>
+          Intensidade da vontade (opcional): <span className="text-azul font-bold">{intensity ? intensity + '/5' : 'Não informada'}</span>
         </label>
         <div className="flex gap-3">
           {([1, 2, 3, 4, 5] as const).map(n => (
             <button
               key={n}
               type="button"
-              onClick={() => setIntensity(n)}
+              aria-pressed={intensity === n}
+              onClick={() => setIntensity(intensity === n ? undefined : n)}
               className={clsx(
                 'flex-1 h-10 rounded-xl font-bold text-sm transition-all duration-150',
                 intensity === n
@@ -106,7 +131,8 @@ export default function TriggerForm({ onSave, onCancel, resisted = true }: Trigg
             <button
               key={String(opt.value)}
               type="button"
-              onClick={() => setDidResist(opt.value)}
+              aria-pressed={didResist === opt.value}
+              onClick={() => { setDidResist(opt.value); setFormError('') }}
               style={didResist === opt.value ? { borderColor: opt.color, color: opt.color } : {}}
               className={clsx(
                 'flex-1 py-2.5 rounded-xl border text-sm font-medium transition-all duration-150',
@@ -120,6 +146,12 @@ export default function TriggerForm({ onSave, onCancel, resisted = true }: Trigg
           ))}
         </div>
       </div>
+
+      {formError && <p role="alert" className="text-rosa text-sm">{formError}</p>}
+      {suggestedStrategy && !strategy && (
+        <p className="text-suave text-xs">No SOS, você escolheu {strategyOptions.find(item => item.id === suggestedStrategy)?.label}. Marque abaixo se chegou a tentar.</p>
+      )}
+      <StrategyFields strategy={strategy} feedback={feedback} onStrategy={setStrategy} onFeedback={setFeedback} />
 
       {/* Observação */}
       <div>
@@ -135,6 +167,7 @@ export default function TriggerForm({ onSave, onCancel, resisted = true }: Trigg
         />
       </div>
 
+      {saveError && <p role="alert" className="text-rosa text-sm">{saveError}</p>}
       {/* Actions */}
       <div className="flex gap-3">
         {onCancel && (

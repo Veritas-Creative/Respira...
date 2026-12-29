@@ -1,7 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { addCravingLog, getStorageError, loadAppData } from '@/lib/storage'
+import { unifiedHistory, rememberedStrategy } from '@/lib/history'
+import { strategyOptions } from '@/data/triggers'
 import type { CravingLog } from '@/types'
 import TimerBreathing from '@/components/TimerBreathing'
 import Pulmoes from '@/components/Pulmoes'
@@ -29,6 +31,8 @@ export default function SOSPage() {
   const [outcome, setOutcome] = useState<'resisted' | 'smoked'>('resisted')
   const [saveError, setSaveError] = useState<string | null>(null)
   const [chosenTip, setChosenTip] = useState<TipId | null>(null)
+  const [remembered, setRemembered] = useState<ReturnType<typeof rememberedStrategy>>()
+  useEffect(() => { setRemembered(rememberedStrategy(unifiedHistory(loadAppData()))) }, [])
   const chosen = tips.find((t) => t.id === chosenTip)
   const [completionPhrase] = useState(
     () => sosCompletionPhrases[Math.floor(Math.random() * sosCompletionPhrases.length)]
@@ -55,24 +59,6 @@ export default function SOSPage() {
     setPhase('done')
   }
 
-  function handleSkipLog() {
-    // Pular os detalhes neste fluxo significa que a vontade foi atravessada.
-    setSaveError(null)
-    const entry: CravingLog = {
-      id: 'craving-' + Date.now(),
-      timestamp: new Date().toISOString(),
-      trigger: 'outro',
-      intensity: 3,
-      resisted: true,
-    }
-    if (!addCravingLog(entry)) {
-      setSaveError(getStorageError() || 'Não foi possível salvar o registro. Tente novamente.')
-      return
-    }
-    setOutcome('resisted')
-    setPhase('done')
-  }
-
   return (
     <div className="noite min-h-dvh bg-fundo text-tinta flex flex-col pb-safe mb-nav-curta">
       <div className="max-w-md mx-auto w-full flex flex-col flex-1">
@@ -94,7 +80,6 @@ export default function SOSPage() {
           </div>
         </div>
 
-        {saveError && <p role="alert" className="mx-5 mb-3 rounded-xl border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{saveError}</p>}
 
         {/* ── FASE: BREATHING ── */}
         {phase === 'breathing' && (
@@ -153,6 +138,12 @@ export default function SOSPage() {
               <p className="text-suave text-sm mt-1">Uma só. Pequenas ações quebram o ciclo da fissura.</p>
             </div>
 
+            {remembered && (
+              <div className="glass-card p-4 border-verde/30 text-sm">
+                <p className="font-semibold">O que já ajudou você</p>
+                <p className="text-suave mt-1">{strategyOptions.find(option => option.id === remembered.id)?.label} ajudou em {remembered.helped} registros recentes, segundo suas respostas. Se fizer sentido agora, você pode tentar novamente.</p>
+              </div>
+            )}
             <div className="flex flex-col gap-3" role="group" aria-label="Ações para agora">
               {tips.map(({ id, icon: Icon, label, desc }) => {
                 const selected = chosenTip === id
@@ -192,12 +183,7 @@ export default function SOSPage() {
               >
                 Registrar o que aconteceu
               </button>
-              <button
-                onClick={handleSkipLog}
-                className="text-suave text-sm text-center underline underline-offset-4"
-              >
-                Pular registro
-              </button>
+              <Link href="/home" className="text-suave text-sm text-center underline underline-offset-4">Voltar sem registrar</Link>
             </div>
           </div>
         )}
@@ -212,7 +198,8 @@ export default function SOSPage() {
               </p>
             </div>
             <TriggerForm
-              resisted={true}
+              suggestedStrategy={chosenTip ?? undefined}
+              saveError={saveError}
               onSave={handleSaveTrigger}
               onCancel={() => { setSaveError(null); setPhase('tips') }}
             />

@@ -75,13 +75,17 @@ function parseProfile(value: unknown): UserProfile | null | undefined {
 
 function parseCravingLog(value: unknown): CravingLog | null {
   if (!isRecord(value)) return null
-  const { id, timestamp, trigger, intensity, resisted, notes, mood, durationMinutes } = value
+  const { id, timestamp, trigger, intensity, resisted, notes, mood, durationMinutes, where, strategy, strategyFeedback, intensityUnreported } = value
   if (typeof id !== 'string' || !id.trim() || !isValidTimestamp(timestamp) || typeof trigger !== 'string') return null
   if (typeof intensity !== 'number' || !Number.isInteger(intensity) || intensity < 1 || intensity > 5) return null
   if (typeof resisted !== 'boolean') return null
   if (notes !== undefined && typeof notes !== 'string') return null
   if (mood !== undefined && typeof mood !== 'string') return null
   if (durationMinutes !== undefined && (typeof durationMinutes !== 'number' || !Number.isFinite(durationMinutes) || durationMinutes < 0)) return null
+  if (where !== undefined && typeof where !== 'string') return null
+  if (strategy !== undefined && (typeof strategy !== 'string' || !['respirar', 'agua', 'ambiente', 'andar', 'apoio', 'outra'].includes(strategy))) return null
+  if (strategyFeedback !== undefined && (!strategy || typeof strategyFeedback !== 'string' || !['sim', 'nao', 'nao-sei'].includes(strategyFeedback))) return null
+  if (intensityUnreported !== undefined && typeof intensityUnreported !== 'boolean') return null
   return {
     id,
     timestamp,
@@ -91,18 +95,24 @@ function parseCravingLog(value: unknown): CravingLog | null {
     ...(typeof notes === 'string' ? { notes } : {}),
     ...(typeof mood === 'string' ? { mood } : {}),
     ...(typeof durationMinutes === 'number' ? { durationMinutes } : {}),
+    ...(typeof where === 'string' ? { where } : {}),
+    ...(typeof strategy === 'string' ? { strategy: strategy as CravingLog['strategy'] } : {}),
+    ...(typeof strategyFeedback === 'string' ? { strategyFeedback: strategyFeedback as CravingLog['strategyFeedback'] } : {}),
+    ...(typeof intensityUnreported === 'boolean' ? { intensityUnreported } : {}),
   }
 }
 
 function parseRelapseLog(value: unknown): RelapseLog | null {
   if (!isRecord(value)) return null
-  const { id, timestamp, previousStreakDays, previousStreakHours, whatHappened, mood, where, wasAutomatic, whatCouldHelp } = value
+  const { id, timestamp, previousStreakDays, previousStreakHours, whatHappened, mood, where, wasAutomatic, whatCouldHelp, automaticUnreported } = value
   if (typeof id !== 'string' || !id.trim() || !isValidTimestamp(timestamp)) return null
   if (typeof previousStreakDays !== 'number' || !Number.isInteger(previousStreakDays) || previousStreakDays < 0) return null
   if (typeof previousStreakHours !== 'number' || !Number.isInteger(previousStreakHours) || previousStreakHours < 0 || previousStreakHours > 23) return null
   if (typeof whatHappened !== 'string' || typeof mood !== 'string' || typeof where !== 'string') return null
   if (typeof wasAutomatic !== 'boolean' || typeof whatCouldHelp !== 'string') return null
-  return { id, timestamp, previousStreakDays, previousStreakHours, whatHappened, mood, where, wasAutomatic, whatCouldHelp }
+  if (automaticUnreported !== undefined && typeof automaticUnreported !== 'boolean') return null
+  return { id, timestamp, previousStreakDays, previousStreakHours, whatHappened, mood, where, wasAutomatic, whatCouldHelp,
+    ...(typeof automaticUnreported === 'boolean' ? { automaticUnreported } : {}) }
 }
 
 function parseDailyLog(value: unknown): DailyLog | null {
@@ -124,6 +134,8 @@ function parseSettings(value: unknown, profile: UserProfile | null): AppSettings
   const motivationalName = value.motivationalName
   const lastReminderDate = value.lastReminderDate
   const lastNotifiedMilestone = value.lastNotifiedMilestone
+  const patternAlertsEnabled = value.patternAlertsEnabled
+  const lastPatternAlertDate = value.lastPatternAlertDate
 
   if (theme !== 'dark' && theme !== 'light') return null
   if (typeof hasCompletedOnboarding !== 'boolean' || typeof notificationsEnabled !== 'boolean') return null
@@ -132,6 +144,9 @@ function parseSettings(value: unknown, profile: UserProfile | null): AppSettings
   if (lastReminderDate !== undefined && !isValidDateOnly(lastReminderDate)) return null
   if (lastNotifiedMilestone !== undefined && (typeof lastNotifiedMilestone !== 'number' || !Number.isFinite(lastNotifiedMilestone) || lastNotifiedMilestone < 0)) return null
 
+  if (patternAlertsEnabled !== undefined && typeof patternAlertsEnabled !== 'boolean') return null
+  if (lastPatternAlertDate !== undefined && !isValidDateOnly(lastPatternAlertDate)) return null
+
   return {
     theme,
     hasCompletedOnboarding,
@@ -139,6 +154,8 @@ function parseSettings(value: unknown, profile: UserProfile | null): AppSettings
     reminderTime,
     ...(typeof motivationalName === 'string' ? { motivationalName } : {}),
     ...(typeof lastReminderDate === 'string' ? { lastReminderDate } : {}),
+    ...(typeof patternAlertsEnabled === 'boolean' ? { patternAlertsEnabled } : {}),
+    ...(typeof lastPatternAlertDate === 'string' ? { lastPatternAlertDate } : {}),
     ...(typeof lastNotifiedMilestone === 'number' ? { lastNotifiedMilestone } : {}),
   }
 }
@@ -304,6 +321,7 @@ export function completeOnboarding(): boolean {
 
 export function addCravingLog(log: CravingLog): boolean {
   const data = loadAppData()
+  if (data.cravingLogs.some(entry => entry.id === log.id)) return true
   let updatedProfile = data.profile
   let updatedRelapseLogs = data.relapseLogs
 
@@ -324,9 +342,10 @@ export function addCravingLog(log: CravingLog): boolean {
         previousStreakDays,
         previousStreakHours,
         whatHappened: log.notes || 'Registrado via Diário. Gatilho: ' + log.trigger,
-        mood: log.mood || 'outro',
-        where: 'outro',
-        wasAutomatic: true,
+        mood: log.mood || '',
+        where: log.where || '',
+        wasAutomatic: false,
+        automaticUnreported: true,
         whatCouldHelp: '',
       }
       updatedRelapseLogs = [relapseLog, ...updatedRelapseLogs]
@@ -365,7 +384,7 @@ export function recordRelapse(log: RelapseLog, cravingLog: CravingLog): boolean 
     ...data,
     profile: updatedProfile,
     relapseLogs: alreadyHasRelapse ? data.relapseLogs : [log, ...data.relapseLogs],
-    cravingLogs: [cravingLog, ...data.cravingLogs],
+    cravingLogs: data.cravingLogs.some(r => r.id === cravingLog.id || (!r.resisted && r.timestamp === cravingLog.timestamp)) ? data.cravingLogs : [cravingLog, ...data.cravingLogs],
   })
 }
 

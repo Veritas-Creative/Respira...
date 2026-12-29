@@ -1,47 +1,44 @@
 'use client'
 
 import { useState } from 'react'
-import { moodOptions } from '@/data/triggers'
+import { defaultTriggers, moodOptions, whereOptions } from '@/data/triggers'
 import clsx from 'clsx'
+import type { CravingLog, StrategyId, StrategyFeedback } from '@/types'
+import StrategyFields from './StrategyFields'
 
-interface RelapseFormData {
+export interface RelapseFormData {
+  trigger: string
+  intensity?: CravingLog['intensity']
+  strategy?: StrategyId
+  strategyFeedback?: StrategyFeedback
   whatHappened: string
   mood: string
   where: string
-  wasAutomatic: boolean
+  wasAutomatic?: boolean
   whatCouldHelp: string
 }
 
 interface RelapseModalProps {
   currentStreakDays: number
   currentStreakHours: number
+  saveError?: string | null
   onConfirm: (data: RelapseFormData) => boolean
   onCancel: () => void
 }
 
-const whereOptions = [
-  { id: 'casa', label: '🏠 Em casa' },
-  { id: 'trabalho', label: '💼 No trabalho' },
-  { id: 'social', label: '👥 Com amigos' },
-  { id: 'sozinho', label: '🚶 Sozinho(a)' },
-  { id: 'bar', label: '🍺 Bar/festa' },
-  { id: 'carro', label: '🚗 No carro' },
-  { id: 'outro', label: '📍 Outro lugar' },
-]
-
-export default function RelapseModal({ currentStreakDays, currentStreakHours, onConfirm, onCancel }: RelapseModalProps) {
+export default function RelapseModal({ currentStreakDays, currentStreakHours, onConfirm, onCancel, saveError }: RelapseModalProps) {
   const [step, setStep] = useState<'confirm' | 'form' | 'done'>('confirm')
   const [data, setData] = useState<RelapseFormData>({
+    trigger: '',
     whatHappened: '',
     mood: '',
     where: '',
-    wasAutomatic: true,
+    wasAutomatic: undefined,
     whatCouldHelp: '',
   })
 
   function handleConfirm() {
-    if (!data.whatHappened || !data.mood || !data.where) return
-    const saved = onConfirm(data)
+    const saved = onConfirm({ ...data, whatHappened: data.whatHappened.trim(), whatCouldHelp: data.whatCouldHelp.trim() })
     if (saved) setStep('done')
   }
 
@@ -62,7 +59,7 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
 
         <div className="glass-card p-4 text-center border-verde/20">
           <p className="text-suave text-sm">
-            Vamos entender o que aconteceu e recomeçar melhor.
+            Você pode registrar agora, mesmo sem saber o que aconteceu.
           </p>
         </div>
 
@@ -77,7 +74,7 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
             onClick={() => setStep('form')}
             className="flex-1 py-3.5 rounded-xl bg-acao text-sobre font-semibold text-sm"
           >
-            Entender o que aconteceu
+            Continuar
           </button>
         </div>
       </div>
@@ -88,6 +85,20 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
     return (
       <div className="flex flex-col gap-5 animate-slide-in pb-4">
         <h2 className="text-lg font-bold text-tinta">O que aconteceu?</h2>
+
+        <p className="text-suave text-sm">Todos os detalhes são opcionais. O registro reinicia o tempo sem fumar, mas preserva seu histórico.</p>
+        <fieldset>
+          <legend className="text-suave text-sm mb-2">O que ativou a vontade?</legend>
+          <div className="flex flex-wrap gap-2">
+            {defaultTriggers.map(t => (
+              <button key={t.id} type="button" aria-pressed={data.trigger === t.id}
+                onClick={() => setData(d => ({ ...d, trigger: d.trigger === t.id ? '' : t.id }))}
+                className={clsx('px-3 py-2 rounded-full border text-xs', data.trigger === t.id ? 'border-azul bg-tinta/10 text-azul' : 'border-tinta/15 text-suave')}>
+                {t.emoji} {t.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
         {/* O que aconteceu */}
         <div>
@@ -109,7 +120,8 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setData(d => ({ ...d, mood: m.id }))}
+                aria-pressed={data.mood === m.id}
+                onClick={() => setData(d => ({ ...d, mood: d.mood === m.id ? '' : m.id }))}
                 className={clsx(
                   'flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-all',
                   data.mood === m.id
@@ -131,7 +143,8 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
               <button
                 key={w.id}
                 type="button"
-                onClick={() => setData(d => ({ ...d, where: w.id }))}
+                aria-pressed={data.where === w.id}
+                onClick={() => setData(d => ({ ...d, where: d.where === w.id ? '' : w.id }))}
                 className={clsx(
                   'py-2.5 px-3 rounded-xl border text-xs text-left transition-all',
                   data.where === w.id
@@ -139,7 +152,7 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
                     : 'border-tinta/15 text-suave'
                 )}
               >
-                {w.label}
+                {w.emoji} {w.label}
               </button>
             ))}
           </div>
@@ -156,7 +169,8 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
               <button
                 key={String(opt.value)}
                 type="button"
-                onClick={() => setData(d => ({ ...d, wasAutomatic: opt.value }))}
+                aria-pressed={data.wasAutomatic === opt.value}
+                onClick={() => setData(d => ({ ...d, wasAutomatic: d.wasAutomatic === opt.value ? undefined : opt.value }))}
                 className={clsx(
                   'flex-1 py-2.5 rounded-xl border text-sm transition-all',
                   data.wasAutomatic === opt.value
@@ -170,6 +184,20 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
           </div>
         </div>
 
+        <fieldset>
+          <legend className="text-suave text-sm mb-2">Intensidade da vontade (opcional)</legend>
+          <div className="flex gap-2">
+            {([1, 2, 3, 4, 5] as const).map(n => (
+              <button key={n} type="button" aria-pressed={data.intensity === n}
+                onClick={() => setData(d => ({ ...d, intensity: d.intensity === n ? undefined : n }))}
+                className={clsx('flex-1 h-10 rounded-xl text-sm font-semibold', data.intensity === n ? 'bg-acao text-sobre' : 'bg-fraco text-suave')}>{n}</button>
+            ))}
+          </div>
+        </fieldset>
+        <StrategyFields strategy={data.strategy} feedback={data.strategyFeedback}
+          onStrategy={strategy => setData(d => ({ ...d, strategy, strategyFeedback: undefined }))}
+          onFeedback={strategyFeedback => setData(d => ({ ...d, strategyFeedback }))} />
+
         {/* O que pode ajudar */}
         <div>
           <label className="block text-suave text-sm mb-2">
@@ -178,19 +206,21 @@ export default function RelapseModal({ currentStreakDays, currentStreakHours, on
           <textarea
             value={data.whatCouldHelp}
             onChange={e => setData(d => ({ ...d, whatCouldHelp: e.target.value }))}
-            placeholder="Respirar, beber água, sair do ambiente..."
+            placeholder="Se ainda não sabe, deixe em branco."
             rows={2}
             className="w-full bg-fraco border border-tinta/15 rounded-xl px-4 py-3 text-tinta placeholder-tenue text-sm resize-none focus:outline-none focus:border-azul transition-colors"
           />
         </div>
 
+        {saveError && <p role="alert" className="text-rosa text-sm">{saveError}</p>}
         <button
+          type="button"
           onClick={handleConfirm}
-          disabled={!data.whatHappened || !data.mood || !data.where}
           className="w-full py-4 rounded-xl bg-acao text-sobre font-semibold disabled:opacity-40 transition-opacity"
         >
           Registrar e recomeçar
         </button>
+        <button type="button" onClick={onCancel} className="w-full py-2 text-suave text-sm">Cancelar</button>
       </div>
     )
   }

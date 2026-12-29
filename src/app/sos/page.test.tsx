@@ -56,6 +56,14 @@ describe('fluxo SOS', () => {
     expect(screen.getByText(/Uma recaída não apaga seu esforço/)).toBeTruthy()
   })
 
+  it('não grava uma vitória quando a pessoa sai sem registrar', () => {
+    render(<SOSPage />)
+    fireEvent.click(screen.getByRole('button', { name: 'Avançar sem timer' }))
+    fireEvent.click(screen.getByRole('button', { name: /Continua aqui/ }))
+    expect(screen.getByRole('link', { name: 'Voltar sem registrar' }).getAttribute('href')).toBe('/home')
+    expect(loadAppData().cravingLogs).toHaveLength(0)
+  })
+
   it('deixa escolher uma ação para agora e confirma sem salvar nada a mais', () => {
     render(<SOSPage />)
 
