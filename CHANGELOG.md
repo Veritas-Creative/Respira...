@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-29 · Banco independente do Respira
+- Corrige o destino das contribuições coletivas para o projeto Supabase próprio do Respira, mantendo intactos o cofre, os códigos e a contagem técnica.
+- Migração e painel administrativo no projeto correto; nenhuma integração Respira com MYAPPS.
+
 ## 2026-12-29 · Seus dados e contribuição coletiva
 - Configurações diferencia armazenamento neste aparelho, ativação da nuvem e entrada pelo código.
 - Resumo de categorias de saúde revisável, voluntário e independente da nuvem; autorização específica a cada envio.

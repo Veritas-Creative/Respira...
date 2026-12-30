@@ -4,8 +4,8 @@ import type { AppData } from '@/types'
 import { unifiedHistory } from './history'
 
 export const CHAVE_COLETIVO = 'respira_coletivo_recibo_v1'
-const URL = 'https://njktfiaapvvkrfuvcmzp.supabase.co/rest/v1/rpc/respira_contribuir_v1'
-const PUBLIC_KEY = 'sb_publishable_6xiXxYmIXTCofNriSmeHfg__T27aIny'
+const URL = 'https://tnozfkqmdukyhxrezqje.supabase.co/rest/v1/rpc/respira_contribuir_v1'
+const PUBLIC_KEY = 'sb_publishable_mv9Oiw_dDjkxn-NW2-h9Kg_nZDkPBQH'
 const TIME_ZONE = 'America/Sao_Paulo'
 export const grupos = {
   gatilho: 'Situações registradas',

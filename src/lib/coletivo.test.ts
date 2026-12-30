@@ -51,6 +51,7 @@ describe('contribuição coletiva independente e revisável',()=>{
     const enviar=mockFetch()
     expect(await enviarColetivo({mes,categorias:['gatilho:cafe'],consentiu:true},enviar,agora)).toBe('ok')
     expect(enviar).toHaveBeenCalledTimes(1)
+    expect(enviar.mock.calls[0][0]).toBe('https://tnozfkqmdukyhxrezqje.supabase.co/rest/v1/rpc/respira_contribuir_v1')
     const req=enviar.mock.calls[0][1]
     const body=JSON.parse(req.body)
     expect(Object.keys(body).sort()).toEqual(['p_categorias','p_consentimento','p_mes','p_recibo'])
@@ -91,8 +92,8 @@ describe('contribuição coletiva independente e revisável',()=>{
     expect(localStorage.getItem(CHAVE_COLETIVO)).toBeNull()
   })
   it('mantém exatamente a mesma lista fechada do SQL',()=>{
-    const file=readdirSync('supabase/myapps/migrations').find(n=>n.endsWith('_respira_coletivo_v1.sql'))!
-    const sql=readFileSync('supabase/myapps/migrations/'+file,'utf8')
+    const file=readdirSync('supabase/migrations').find(n=>n.endsWith('_respira_coletivo_v1.sql'))!
+    const sql=readFileSync('supabase/migrations/'+file,'utf8')
     const lista=sql.match(/v_permitidas constant text\[\] := array\[([\s\S]*?)\];/)![1]
     expect([...lista.matchAll(/'([^']+)'/g)].map(m=>m[1]).sort()).toEqual(categorias.map(c=>c.key).sort())
   })

@@ -1,4 +1,4 @@
--- Execute as database administrator in MYAPPS. All fixtures and changes roll back.
+-- Execute as database administrator in the Respira project. All fixtures and changes roll back.
 begin;
 set local role anon;
 do $$
