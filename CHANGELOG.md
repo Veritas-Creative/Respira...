@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-29 · Seus dados e contribuição coletiva
+- Configurações diferencia armazenamento neste aparelho, ativação da nuvem e entrada pelo código.
+- Resumo de categorias de saúde revisável, voluntário e independente da nuvem; autorização específica a cada envio.
+- Esquema separado com contagens mensais, recibos sem vínculo individual, API restrita a escrita validada e painel administrativo com supressão de pequenas amostras.
+- Registro de tratamento também contempla outros apoios e acompanhamento.
+
 All notable changes to Respira will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).

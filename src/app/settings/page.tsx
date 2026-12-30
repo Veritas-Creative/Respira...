@@ -9,10 +9,11 @@ import { defaultTriggers, quitReasons } from '@/data/triggers'
 import { formatDateTimeLocal, parseDateTimeLocal } from '@/lib/dates'
 import BottomNav from '@/components/BottomNav'
 import Credit from '@/components/Credit'
-import { abrirNuvem, apagarNuvem, useNuvem } from '@/components/Nuvem'
+import { abrirNuvem, entrarNuvem, apagarNuvem, useNuvem } from '@/components/Nuvem'
 import InstallApp from '@/components/InstallApp'
+import Coletivo from '@/components/Coletivo'
 import NotificationSettings from '@/components/NotificationSettings'
-import { Settings, Heart, AlertTriangle, ChevronRight, User, ExternalLink, HeartHandshake, Cloud } from 'lucide-react'
+import { Settings, Heart, AlertTriangle, ChevronRight, User, ExternalLink, HeartHandshake, Cloud, Smartphone, KeyRound } from 'lucide-react'
 
 export default function SettingsPage() {
   const router = useRouter()
@@ -140,6 +141,21 @@ export default function SettingsPage() {
           <h1 className="text-xl font-bold text-tinta">Configurações</h1>
         </div>
 
+        <section className="glass-card p-4 flex flex-col gap-3" aria-labelledby="dados-title">
+          <h2 id="dados-title" className="font-semibold text-tinta">Seus dados</h2>
+          <div className="flex items-start gap-3 rounded-xl bg-fundo p-3">
+            {nuvem ? <Cloud size={20} className="shrink-0 text-azul" aria-hidden="true"/> : <Smartphone size={20} className="shrink-0 text-azul" aria-hidden="true"/>}
+            <div className="flex-1"><p className="font-medium text-sm">{nuvem === 'Ligado' ? 'Salvamento na nuvem ativo' : nuvem === 'Erro' ? 'Confira o salvamento na nuvem' : 'Somente neste aparelho'}</p>
+              <p className="text-xs text-suave mt-1">{nuvem === 'Ligado' ? 'Seus registros também são sincronizados de forma criptografada. Guarde seu código.' : nuvem === 'Erro' ? 'Não consegui confirmar a sincronização. Seus registros locais continuam aqui.' : 'Se formatar, perder o aparelho ou apagar os dados do navegador, poderá perder seu histórico. Não enviamos seus registros de saúde sem sua escolha.'}</p></div>
+          </div>
+          <button type="button" onClick={abrirNuvem} className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-acao text-sobre p-3 text-left">
+            <Cloud size={21} className="shrink-0" aria-hidden="true"/><span className="flex-1"><span className="block font-semibold">{nuvem ? 'Gerenciar salvamento na nuvem' : 'Salvar na nuvem'}</span><span className="block text-xs opacity-90">{nuvem ? 'Ver código e opções de sincronização' : 'Gere um código. Acesse em outros aparelhos, sem e-mail ou senha.'}</span></span>
+            <ChevronRight size={16} aria-hidden="true"/>
+          </button>
+          {!nuvem && <button type="button" onClick={entrarNuvem} className="flex w-full items-center gap-3 min-h-11 border border-tinta/20 rounded-xl p-3 text-left"><KeyRound size={20} className="shrink-0 text-azul" aria-hidden="true"/><span className="flex-1"><span className="block font-semibold text-sm">Entrar</span><span className="block text-xs text-suave">Já salvou seus dados? Use seu código de acesso.</span></span><ChevronRight size={16} aria-hidden="true"/></button>}
+          {!nuvem && <p className="text-xs text-suave">Continuar somente neste aparelho não exige nenhuma ação. Você pode mudar de ideia depois.</p>}
+        </section>
+
         <InstallApp />
 
         <div className="glass-card overflow-hidden">
@@ -234,16 +250,7 @@ export default function SettingsPage() {
           {!isEditing && formError && <p role="alert" className="mx-4 mb-4 rounded-lg border border-rosa/30 bg-rosa/10 p-3 text-sm text-rosa">{formError}</p>}
         </div>
 
-        <button type="button" onClick={abrirNuvem} className="glass-card flex w-full items-center gap-3 p-4 text-left">
-          <Cloud size={22} className="shrink-0 text-azul" aria-hidden="true" />
-          <span className="flex-1">
-            <span className="block font-medium text-tinta">Salvar na nuvem</span>
-            <span className="block text-sm text-suave">
-              {nuvem === 'Ligado' ? 'Ligado. Tudo salvo e protegido pelo seu código.' : nuvem === 'Erro' ? 'Não consegui atualizar. Toque para ver.' : 'Abra seus registros em qualquer aparelho, sem cadastro.'}
-            </span>
-          </span>
-          <ChevronRight size={16} className="text-suave" aria-hidden="true" />
-        </button>
+        <Coletivo />
 
         <div id="lembretes" className="scroll-mt-4"><NotificationSettings /></div>
 
@@ -292,8 +299,8 @@ export default function SettingsPage() {
               </div>
               <p className="text-suave text-xs leading-relaxed">
                 {nuvem
-                  ? 'Apaga tudo da nuvem e deste aparelho, e o seu código para de funcionar. Não dá para desfazer.'
-                  : 'Apaga seu histórico, dias sem fumar e gatilhos deste aparelho. Não dá para desfazer.'}
+                  ? 'Apaga tudo da nuvem e deste aparelho, e o seu código para de funcionar. Não dá para desfazer. Resumos já somados às estatísticas coletivas não podem ser separados.'
+                  : 'Apaga seu histórico, dias sem fumar e gatilhos deste aparelho. Não dá para desfazer. Resumos já somados às estatísticas coletivas não podem ser separados.'}
               </p>
               {clearError && <p role="alert" className="text-sm text-rosa">{clearError}</p>}
               <div className="flex gap-2 mt-2">

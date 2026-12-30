@@ -342,6 +342,7 @@ export function clearAppData(): boolean {
   try {
     localStorage.removeItem(STORAGE_KEY)
     localStorage.removeItem('respira_aparelho')
+    localStorage.removeItem('respira_coletivo_recibo_v1')
     recoveryRequired = false
     lastStorageError = null
     return true

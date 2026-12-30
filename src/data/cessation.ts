@@ -13,6 +13,6 @@ export const techniques = [
   { title: 'Recomece após fumar', steps: ['Registre o que aconteceu, sem transformar o episódio em fracasso.', 'Pense em uma ação que poderia ajudar da próxima vez e retome seu plano.', 'Se estiver difícil, procure acompanhamento na unidade de saúde.'], source: 1 },
 ]
 export const symptoms = ['Vontade intensa', 'Irritabilidade', 'Ansiedade', 'Dificuldade para dormir', 'Dificuldade de concentração', 'Inquietação', 'Alteração no apetite']
-export const treatmentKinds = { medicamento: 'Medicamento', reposicao: 'Reposição de nicotina', outro: 'Outro apoio' } as const
+export const treatmentKinds = { medicamento: 'Medicamento', reposicao: 'Reposição de nicotina', outro: 'Outro apoio ou acompanhamento' } as const
 export const medicationLabels = { conforme: 'Conforme a orientação', parcial: 'Em parte', nao: 'Não utilizei', 'nao-informado': 'Não informado / não se aplica' } as const
 export const medicalNotice = 'O Respira é uma ferramenta de apoio à cessação do tabagismo. Não diagnostica, não prescreve medicamentos e não substitui o acompanhamento de profissionais de saúde.'

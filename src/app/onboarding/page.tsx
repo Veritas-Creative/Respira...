@@ -196,7 +196,7 @@ export default function OnboardingPage() {
               </button>
               <InstallApp />
               <p className="text-center text-tenue text-xs">
-                Sem cadastro. Contamos visitas e instalações sem saber quem é você.
+                Comece sem cadastro, com os registros neste aparelho. Contamos visitas e instalações separadamente.
               </p>
             </div>
           </div>
